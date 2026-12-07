@@ -1640,9 +1640,73 @@
 
     .toast-item.error { background: #8B2626; }
 
+    .toast-undo-btn {
+      margin-left: auto;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .toast-undo-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
     @keyframes toast-in {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sync-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn.btn-locked {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--muted);
+      opacity: 0.78;
+    }
+
+    .hdr-btn.btn-locked:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .unsent-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    @keyframes pull-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(30, 41, 59, 0.35); border-color: var(--accent); }
+      50% { box-shadow: 0 0 0 5px rgba(30, 41, 59, 0.14); border-color: var(--accent); }
+    }
+
+    .btn-pull-highlight {
+      animation: pull-pulse 0.6s ease-in-out 3;
+      background: var(--accent-soft) !important;
+      color: var(--text-strong) !important;
+      font-weight: 700 !important;
     }
 
     .mobile-only-sync { display: none; }
@@ -1713,6 +1777,7 @@
       </div>
 
       <div class="header-controls">
+        <span id="sync-meta-info" class="sync-meta-pill tabular" title="마지막 동기화 기기 · 시각 · 버전">초기 · v1</span>
         <button type="button" id="btn-project-manage" class="hdr-btn"></button>
         <button type="button" id="btn-connect-file" class="hdr-btn"></button>
         <button type="button" id="btn-mobile-pull" class="hdr-btn mobile-only-sync"></button>
@@ -1996,7 +2061,7 @@
     </div>
   </main>
 
-  <input id="file-import-input" type="file" accept="application/json,.json" class="hidden" />
+  <input id="file-import-input" type="file" accept=".txt,.json,text/plain,application/json" class="hidden" />
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <!-- Project Management Modal -->
@@ -2111,28 +2176,28 @@
       </div>
       <div class="modal-body">
         <div style="font-size:12.5px;color:var(--muted);line-height:1.55;">
-          OneDrive 동기화 폴더를 1회 연결하면 내부의 <strong style="color:var(--text-strong);">work_todo_sync.json</strong>을 단일 원천으로 자동 읽기/쓰기 및 양방향 병합을 수행합니다.
+          OneDrive 동기화 폴더를 1회 연결하면 내부의 <strong style="color:var(--text-strong);">work_todo_sync.txt</strong>를 단일 원천으로 자동 읽기/쓰기 및 양방향 병합을 수행합니다.
         </div>
         <div class="choice-card-list">
           <button type="button" id="btn-choice-open-folder" class="choice-card-btn">
             <span data-icon="folder" style="margin-top:2px;"></span>
             <div>
               <div class="choice-card-title">OneDrive 동기화 폴더 연결 (권장)</div>
-              <div class="choice-card-desc">폴더 내 work_todo_sync.json을 자동으로 읽거나 생성하고, 연결 정보를 브라우저에 영구 저장합니다.</div>
+              <div class="choice-card-desc">폴더 내 work_todo_sync.txt를 자동으로 읽거나 생성하고, 연결 정보를 브라우저에 영구 저장합니다.</div>
             </div>
           </button>
           <button type="button" id="btn-choice-open-existing" class="choice-card-btn">
             <span data-icon="link" style="margin-top:2px;"></span>
             <div>
-              <div class="choice-card-title">기존 work_todo_sync.json 파일 직접 연결</div>
-              <div class="choice-card-desc">폴더 선택이 제한된 경우 기존 JSON 파일을 직접 선택해 연결합니다.</div>
+              <div class="choice-card-title">기존 work_todo_sync.txt 파일 직접 연결</div>
+              <div class="choice-card-desc">폴더 선택이 제한된 경우 기존 동기화 파일(.txt/.json)을 직접 선택해 연결합니다.</div>
             </div>
           </button>
           <button type="button" id="btn-choice-create-new" class="choice-card-btn">
             <span data-icon="save" style="margin-top:2px;"></span>
             <div>
-              <div class="choice-card-title">새 work_todo_sync.json 파일 만들기</div>
-              <div class="choice-card-desc">원하는 위치에 새 JSON 파일을 생성해 현재 데이터를 즉시 동기화합니다.</div>
+              <div class="choice-card-title">새 work_todo_sync.txt 파일 만들기</div>
+              <div class="choice-card-desc">원하는 위치에 새 동기화 파일을 생성해 현재 데이터를 즉시 동기화합니다.</div>
             </div>
           </button>
         </div>
@@ -2164,12 +2229,36 @@
     </div>
   </div>
 
+  <!-- Stale Version Warning Modal -->
+  <div id="stale-version-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stale-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="stale-modal-title" class="modal-title">이전 버전 파일 경고</h3>
+        <button type="button" class="icon-btn" data-close-modal="stale-version-modal" title="닫기"></button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-row">
+          <div class="confirm-icon-circle" id="stale-modal-icon"></div>
+          <div>
+            <div style="font-weight:700;color:var(--text-strong);margin-bottom:4px;">구버전 파일이 선택되었습니다</div>
+            <div id="stale-modal-msg" style="font-size:12.5px;color:var(--text);line-height:1.5;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="stale-version-modal">취소</button>
+        <button type="button" id="btn-stale-proceed" class="btn-danger">계속 진행</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
       'use strict';
 
-      const SYNC_FILENAME = 'work_todo_sync.json';
+      const SYNC_FILENAME = 'work_todo_sync.txt';
       const LS_DATA_KEY = 'workTodoDashboard.sync.v1';
+      const LS_UNDO_KEY = 'workTodoDashboard.undoSnapshot.v1';
       const LEGACY_DATA_KEY = 'workTodoDashboard.data.v1';
       const LEGACY_PREF_KEY = 'workTodoDashboard.prefs.v1';
       const IDB_NAME = 'WorkTodoSyncDB';
@@ -2217,7 +2306,8 @@
         close: '<path d="M6 6l12 12M18 6 6 18"/>',
         alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
         sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
-        share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51 15.42 17.49M15.41 6.51 8.59 10.49"/>'
+        share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51 15.42 17.49M15.41 6.51 8.59 10.49"/>',
+        lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
       };
 
       function svgIcon(name, extraClass = '') {
@@ -2228,6 +2318,8 @@
       // Application State (Zero Hardcoded Data, Unified v1 Schema)
       let state = {
         version: 1,
+        sync_version: 1,
+        last_device: 'PC',
         updated_at: '',
         prefs: { width: '1280', zoom: 100, mode: 'todo' },
         projects: [],
@@ -2250,12 +2342,20 @@
         editingProjectId: null,
         pendingDeleteId: null,
         pendingMerge: null,
+        pendingStale: null,
         mobileInputCollapsed: false
       };
 
       const canPickDir = typeof window.showDirectoryPicker === 'function';
       const canPickFile = typeof window.showOpenFilePicker === 'function' && typeof window.showSaveFilePicker === 'function';
       const hasDirectFSA = canPickDir || canPickFile;
+      const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile|Tablet|SamsungBrowser/i.test(navigator.userAgent)
+        || (navigator.maxTouchPoints > 1 && window.matchMedia('(pointer: coarse)').matches);
+      const isMobileMode = isMobileDevice || !hasDirectFSA;
+      const currentDeviceType = isMobileMode ? 'Mobile' : 'PC';
+
+      let hasPulledThisSession = false;
+      let unsentChangeCount = 0;
 
       let syncHandleRecord = null;
       let pendingHandleRecord = null;
@@ -2316,15 +2416,26 @@
         return Math.abs(h) % count;
       }
 
-      function toast(message, isError = false) {
+      function toast(message, isError = false, action = null) {
         const stack = $('#toast-stack');
         const el = document.createElement('div');
         el.className = `toast-item${isError ? ' error' : ''}`;
         el.innerHTML = `${svgIcon(isError ? 'alert' : 'check')}<span>${escapeHtml(message)}</span>`;
+        if (action && action.label && typeof action.onClick === 'function') {
+          const actBtn = document.createElement('button');
+          actBtn.type = 'button';
+          actBtn.className = 'toast-undo-btn';
+          actBtn.textContent = action.label;
+          actBtn.addEventListener('click', () => {
+            action.onClick();
+            el.remove();
+          });
+          el.appendChild(actBtn);
+        }
         stack.appendChild(el);
         setTimeout(() => {
           el.remove();
-        }, 2500);
+        }, action ? 6000 : 2500);
       }
 
       // Data Normalization & Persistence
@@ -2388,7 +2499,7 @@
 
       function validateAndNormalizePayload(raw) {
         if (!raw || typeof raw !== 'object' || !Array.isArray(raw.projects) || !Array.isArray(raw.tasks)) {
-          throw new Error('올바른 대시보드 JSON 형식이 아닙니다 (projects, tasks 배열 필요).');
+          throw new Error('올바른 대시보드 데이터 형식이 아닙니다 (projects, tasks 배열 필요).');
         }
         const deletedSet = new Set(
           Array.isArray(raw.deleted_ids)
@@ -2413,8 +2524,13 @@
             tasks.push(nt);
           }
         });
+        const parsedVer = parseInt(raw.sync_version, 10);
+        const syncVersion = Number.isFinite(parsedVer) && parsedVer >= 1 ? parsedVer : 1;
+        const lastDevice = raw.last_device === 'Mobile' ? 'Mobile' : 'PC';
         return {
           version: 1,
+          sync_version: syncVersion,
+          last_device: lastDevice,
           updated_at: typeof raw.updated_at === 'string' ? raw.updated_at : '',
           prefs: normalizePrefs(raw.prefs),
           projects,
@@ -2424,8 +2540,11 @@
       }
 
       function buildSyncPayload() {
+        const parsedVer = parseInt(state.sync_version, 10);
         return {
           version: 1,
+          sync_version: Number.isFinite(parsedVer) && parsedVer >= 1 ? parsedVer : 1,
+          last_device: state.last_device === 'Mobile' ? 'Mobile' : 'PC',
           updated_at: state.updated_at || new Date().toISOString(),
           prefs: {
             width: ui.width,
@@ -2514,39 +2633,76 @@
           : (rec.name || SYNC_FILENAME);
       }
 
+      function formatSyncMetaText() {
+        const ver = Number.isFinite(Number(state.sync_version)) ? Number(state.sync_version) : 1;
+        if (!state.updated_at) return `초기 · v${ver}`;
+        const dev = state.last_device === 'Mobile' ? 'Mobile' : 'PC';
+        const d = new Date(state.updated_at);
+        if (Number.isNaN(d.getTime())) return `${dev} · v${ver}`;
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${dev} · ${hh}:${mm} · v${ver}`;
+      }
+
+      function updateMobileSyncButtons() {
+        const pullBtn = $('#btn-mobile-pull');
+        const pushBtn = $('#btn-mobile-push');
+        if (!pullBtn || !pushBtn) return;
+
+        pullBtn.innerHTML = `${svgIcon('upload', 'icon-sm')}<span>1. 불러오기</span>`;
+
+        if (!hasPulledThisSession) {
+          pushBtn.className = 'hdr-btn mobile-only-sync btn-locked';
+          pushBtn.setAttribute('aria-disabled', 'true');
+          pushBtn.title = '먼저 [1. 불러오기]로 OneDrive 최신 파일을 가져와 주세요.';
+          pushBtn.innerHTML = `${svgIcon('lock', 'icon-sm')}<span>2. 보내기</span>`;
+        } else {
+          pushBtn.className = 'hdr-btn hdr-btn-accent mobile-only-sync';
+          pushBtn.removeAttribute('aria-disabled');
+          pushBtn.title = '변경사항을 work_todo_sync.txt로 OneDrive에 내보내기';
+          const badge = unsentChangeCount > 0
+            ? `<span class="unsent-badge tabular">미전송 ${unsentChangeCount}</span>`
+            : '';
+          pushBtn.innerHTML = `${svgIcon('share', 'icon-sm')}<span>2. 보내기</span>${badge}`;
+        }
+      }
+
       function updateSyncBadge() {
         const connectBtn = $('#btn-connect-file');
         const pathEl = $('#popover-sync-path');
         const disconnectBtn = $('#btn-disconnect-sync');
+        const metaEl = $('#sync-meta-info');
 
+        if (metaEl) metaEl.textContent = formatSyncMetaText();
         if (pathEl) pathEl.textContent = getConnectedPathLabel();
         if (disconnectBtn) disconnectBtn.classList.toggle('hidden', !syncHandleRecord && !pendingHandleRecord);
+
+        updateMobileSyncButtons();
 
         if (!connectBtn) return;
 
         if (activeFileHandle && syncHandleRecord) {
           const labelName = syncHandleRecord.kind === 'directory'
-            ? `${syncHandleRecord.name}/${SYNC_FILENAME}`
+            ? syncHandleRecord.name
             : (syncHandleRecord.name || SYNC_FILENAME);
           if (isDirty) {
             connectBtn.className = 'hdr-btn sync-dirty';
-            connectBtn.title = `OneDrive JSON 동기화 중: ${labelName}`;
-            connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">동기화 중 (${escapeHtml(labelName)})</span>`;
+            connectBtn.title = `OneDrive 동기화 중: ${getConnectedPathLabel()}`;
+            connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">동기화 중 · ${escapeHtml(labelName)}</span>`;
           } else {
             connectBtn.className = 'hdr-btn sync-connected';
-            connectBtn.title = `자동 동기화 중: ${labelName} (클릭하여 경로 변경)`;
-            connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">연결됨 (${escapeHtml(labelName)})</span>`;
+            connectBtn.title = `자동 동기화 중: ${getConnectedPathLabel()} (클릭하여 경로 변경)`;
+            connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">연결됨 · ${escapeHtml(labelName)}</span>`;
           }
         } else if (pendingHandleRecord) {
           const labelName = pendingHandleRecord.name || SYNC_FILENAME;
           connectBtn.className = 'hdr-btn sync-dirty';
-          connectBtn.title = `이전에 연결된 '${labelName}' 폴더/파일의 접근 권한을 1회 승인하세요`;
-          connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">권한 승인 (${escapeHtml(labelName)})</span>`;
+          connectBtn.title = `이전에 연결된 '${labelName}'의 접근 권한을 1회 승인하세요`;
+          connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">권한 승인 필요 · ${escapeHtml(labelName)}</span>`;
         } else {
-          const hasEdits = isDirty || hasAnyData();
-          connectBtn.className = hasEdits ? 'hdr-btn sync-disconnected' : 'hdr-btn sync-disconnected-clean';
-          connectBtn.title = '브라우저 localStorage에 임시 저장 중 (클릭하여 OneDrive 폴더/파일 연결)';
-          connectBtn.innerHTML = `<span class="status-dot"></span><span>파일 미연결 · 임시저장</span>`;
+          connectBtn.className = 'hdr-btn sync-disconnected';
+          connectBtn.title = '미연결 상태 (클릭하여 OneDrive 동기화 폴더 또는 work_todo_sync.txt 연결)';
+          connectBtn.innerHTML = `<span class="status-dot"></span><span>미연결 · 폴더 연결</span>`;
         }
       }
 
@@ -2577,7 +2733,7 @@
             updateSyncBadge();
           } catch (err) {
             updateSyncBadge();
-            toast('OneDrive JSON 자동 저장에 실패했습니다. 연결 상태를 확인하세요.', true);
+            toast('OneDrive 파일 자동 저장에 실패했습니다. 연결 상태를 확인하세요.', true);
           } finally {
             isWritingFile = false;
           }
@@ -2585,7 +2741,12 @@
       }
 
       function commitChange() {
+        state.sync_version = (parseInt(state.sync_version, 10) || 1) + 1;
+        state.last_device = currentDeviceType;
         state.updated_at = new Date().toISOString();
+        if (isMobileMode) {
+          unsentChangeCount += 1;
+        }
         saveToLocalStorage();
         isDirty = true;
         updateSyncBadge();
@@ -2607,6 +2768,8 @@
               const legacyPrefs = legacyPrefRaw ? JSON.parse(legacyPrefRaw) : {};
               loaded = validateAndNormalizePayload({
                 version: 1,
+                sync_version: 1,
+                last_device: currentDeviceType,
                 updated_at: '',
                 prefs: legacyPrefs,
                 projects: Array.isArray(legacyData.projects) ? legacyData.projects : [],
@@ -2628,6 +2791,8 @@
           const defPrefs = normalizePrefs(null);
           state = {
             version: 1,
+            sync_version: 1,
+            last_device: currentDeviceType,
             updated_at: '',
             prefs: defPrefs,
             projects: [],
@@ -3340,6 +3505,7 @@
         if (id === 'project-modal') ui.editingProjectId = null;
         if (id === 'delete-modal') ui.pendingDeleteId = null;
         if (id === 'merge-modal') ui.pendingMerge = null;
+        if (id === 'stale-version-modal') ui.pendingStale = null;
       }
 
       // Project Management Modal
@@ -3589,8 +3755,17 @@
           .sort()
           .pop() || new Date().toISOString();
 
+        const rVer = parseInt(remoteData.sync_version, 10) || 1;
+        const lVer = parseInt(localData.sync_version, 10) || 1;
+        const maxSyncVer = Math.max(rVer, lVer);
+        const lastDevice = rVer > lVer
+          ? (remoteData.last_device || 'PC')
+          : (lVer > rVer ? (localData.last_device || 'PC') : (remoteNewer ? (remoteData.last_device || 'PC') : (localData.last_device || 'PC')));
+
         return {
           version: 1,
+          sync_version: maxSyncVer,
+          last_device: lastDevice,
           updated_at: maxUpdated,
           prefs: remoteNewer
             ? normalizePrefs(remoteData.prefs || localData.prefs)
@@ -3723,9 +3898,50 @@
         toast('로컬 폴더/파일 연결이 해제되었습니다.');
       }
 
+      function saveUndoSnapshot() {
+        try {
+          localStorage.setItem(LS_UNDO_KEY, JSON.stringify(buildSyncPayload()));
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      function undoLastImport() {
+        try {
+          const raw = localStorage.getItem(LS_UNDO_KEY);
+          if (!raw) {
+            toast('복구할 직전 스냅샷이 없습니다.', true);
+            return;
+          }
+          state = validateAndNormalizePayload(JSON.parse(raw));
+          localStorage.removeItem(LS_UNDO_KEY);
+          saveToLocalStorage();
+          applyPrefsFromState();
+          isDirty = Boolean(activeFileHandle) || isMobileMode;
+          updateSyncBadge();
+          renderAll();
+          if (activeFileHandle) queueFileWrite();
+          toast('불러오기 직전 상태로 복구했습니다.');
+        } catch (err) {
+          toast('직전 상태 복구에 실패했습니다.', true);
+        }
+      }
+
+      function highlightPullButton() {
+        const pullBtn = $('#btn-mobile-pull');
+        if (!pullBtn) return;
+        pullBtn.classList.remove('btn-pull-highlight');
+        void pullBtn.offsetWidth;
+        pullBtn.classList.add('btn-pull-highlight');
+        setTimeout(() => pullBtn.classList.remove('btn-pull-highlight'), 2000);
+      }
+
       function presentMergeOrLoad(incomingData, incomingRecord, resolvedFileHandle) {
         if (!hasAnyData(state)) {
+          saveUndoSnapshot();
           state = incomingData;
+          hasPulledThisSession = true;
+          unsentChangeCount = 0;
           if (incomingRecord && resolvedFileHandle) {
             syncHandleRecord = incomingRecord;
             pendingHandleRecord = null;
@@ -3738,14 +3954,34 @@
           isDirty = false;
           updateSyncBadge();
           renderAll();
-          toast(incomingRecord ? 'OneDrive 저장 파일을 연결하고 데이터를 불러왔습니다.' : 'JSON 파일을 불러왔습니다.');
+          toast(
+            incomingRecord ? 'OneDrive 저장 파일을 연결하고 데이터를 불러왔습니다.' : '파일을 불러왔습니다.',
+            false,
+            incomingRecord ? null : { label: '실행 취소', onClick: undoLastImport }
+          );
           return;
         }
 
         ui.pendingMerge = { data: incomingData, record: incomingRecord, fileHandle: resolvedFileHandle };
         $('#merge-modal-summary').textContent =
-          `현재 화면(프로젝트 ${state.projects.length}개 · 항목 ${state.tasks.length}건)과 불러온 파일(프로젝트 ${incomingData.projects.length}개 · 항목 ${incomingData.tasks.length}건)을 어떻게 처리할까요?`;
+          `현재 화면(v${state.sync_version} · 프로젝트 ${state.projects.length}개 · 항목 ${state.tasks.length}건)과 불러온 파일(v${incomingData.sync_version} · 프로젝트 ${incomingData.projects.length}개 · 항목 ${incomingData.tasks.length}건)을 어떻게 처리할까요?`;
         openModal('merge-modal');
+      }
+
+      function checkStaleAndProceed(incomingData, incomingRecord, resolvedFileHandle) {
+        const incVer = parseInt(incomingData.sync_version, 10) || 1;
+        const curVer = parseInt(state.sync_version, 10) || 1;
+        const isOlderVersion = incVer < curVer;
+        const isOlderTime = Boolean(incomingData.updated_at && state.updated_at && incomingData.updated_at < state.updated_at);
+
+        if (hasAnyData(state) && (isOlderVersion || isOlderTime)) {
+          ui.pendingStale = { data: incomingData, record: incomingRecord, fileHandle: resolvedFileHandle };
+          $('#stale-modal-msg').textContent =
+            `선택한 파일(v${incVer} · ${incomingData.last_device})이 현재 데이터(v${curVer} · ${state.last_device})보다 이전 버전입니다. 계속하시겠습니까?`;
+          openModal('stale-version-modal');
+          return;
+        }
+        presentMergeOrLoad(incomingData, incomingRecord, resolvedFileHandle);
       }
 
       async function pickSyncDirectory() {
@@ -3779,7 +4015,9 @@
         try {
           const handle = await window.showSaveFilePicker({
             suggestedName: SYNC_FILENAME,
-            types: [{ description: 'JSON 파일', accept: { 'application/json': ['.json'] } }]
+            types: [
+              { description: '동기화 파일 (.txt / .json)', accept: { 'text/plain': ['.txt'], 'application/json': ['.json'] } }
+            ]
           });
           const rec = { kind: 'file', handle, name: handle.name };
           syncHandleRecord = rec;
@@ -3792,7 +4030,7 @@
           queueFileWrite();
           await writeQueue;
           startExternalSyncWatcher();
-          toast('새 work_todo_sync.json 파일이 연결되어 자동 동기화됩니다.');
+          toast(`새 ${SYNC_FILENAME} 파일이 연결되어 자동 동기화됩니다.`);
         } catch (err) {
           if (err && err.name !== 'AbortError') {
             toast('저장 파일 연결에 실패했습니다.', true);
@@ -3809,7 +4047,9 @@
         try {
           const [handle] = await window.showOpenFilePicker({
             multiple: false,
-            types: [{ description: 'JSON 파일', accept: { 'application/json': ['.json'] } }]
+            types: [
+              { description: '동기화 파일 (.txt / .json)', accept: { 'text/plain': ['.txt'], 'application/json': ['.json'] } }
+            ]
           });
           const perm = await handle.requestPermission({ mode: 'readwrite' });
           if (perm !== 'granted') {
@@ -3842,8 +4082,8 @@
         }
       }
 
-      function backupJsonDownload(customMessage = 'work_todo_sync.json 백업 파일이 다운로드되었습니다.') {
-        const blob = new Blob([JSON.stringify(buildSyncPayload(), null, 2)], { type: 'application/json;charset=utf-8' });
+      function backupJsonDownload(customMessage = `${SYNC_FILENAME} 백업 파일이 다운로드되었습니다.`) {
+        const blob = new Blob([JSON.stringify(buildSyncPayload(), null, 2)], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -3856,24 +4096,30 @@
       }
 
       async function pushToOneDriveShare() {
+        if (isMobileMode && !hasPulledThisSession) {
+          toast('PC 데이터 충돌을 막기 위해 먼저 [1. 불러오기]로 OneDrive 최신 파일을 가져와 주세요.', true);
+          highlightPullButton();
+          return;
+        }
         const payloadText = JSON.stringify(buildSyncPayload(), null, 2);
-        const file = new File([payloadText], SYNC_FILENAME, { type: 'application/json' });
+        const file = new File([payloadText], SYNC_FILENAME, { type: 'text/plain' });
         try {
           if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
             await navigator.share({
               files: [file],
-              title: '업무 To-Do 동기화',
-              text: 'OneDrive 동기화 폴더에 work_todo_sync.json 파일을 저장해 주세요.'
+              title: '업무 To-Do 동기화'
             });
+            unsentChangeCount = 0;
             isDirty = false;
             updateSyncBadge();
-            toast('OneDrive 공유가 완료되었습니다.');
+            toast(`OneDrive로 ${SYNC_FILENAME} 전송이 완료되었습니다.`);
             return;
           }
         } catch (err) {
           if (err && err.name === 'AbortError') return;
         }
-        backupJsonDownload('work_todo_sync.json이 다운로드되었습니다. OneDrive 앱의 동기화 폴더에 업로드해 주세요.');
+        backupJsonDownload(`Download 폴더에 ${SYNC_FILENAME}가 저장되었습니다. 기존 중복 파일 정리 후 OneDrive에 업로드해 주세요.`);
+        unsentChangeCount = 0;
         isDirty = false;
         updateSyncBadge();
       }
@@ -3883,9 +4129,9 @@
         reader.onload = () => {
           try {
             const parsed = validateAndNormalizePayload(JSON.parse(String(reader.result || '{}')));
-            presentMergeOrLoad(parsed, null, null);
+            checkStaleAndProceed(parsed, null, null);
           } catch (err) {
-            toast(err.message || 'JSON 파일을 읽는 중 오류가 발생했습니다.', true);
+            toast(err.message || '파일을 읽는 중 오류가 발생했습니다.', true);
           }
         };
         reader.readAsText(file, 'utf-8');
@@ -3904,21 +4150,21 @@
         $('#zoom-out-btn').innerHTML = svgIcon('minus', 'icon-sm');
         $('#zoom-in-btn').innerHTML = svgIcon('plus', 'icon-sm');
         $('#btn-project-manage').innerHTML = `${svgIcon('settings', 'icon-sm')}<span>프로젝트 관리</span>`;
-        $('#btn-connect-file').innerHTML = `<span class="status-dot"></span><span>파일 미연결 · 임시저장</span>`;
-        $('#btn-mobile-pull').innerHTML = `${svgIcon('upload', 'icon-sm')}<span>OneDrive에서 불러오기</span>`;
-        $('#btn-mobile-push').innerHTML = `${svgIcon('share', 'icon-sm')}<span>OneDrive로 보내기</span>`;
+        $('#btn-connect-file').innerHTML = `<span class="status-dot"></span><span>미연결 · 폴더 연결</span>`;
         $('#btn-backup-menu').innerHTML = `${svgIcon('save', 'icon-sm')}<span>백업 / 복원</span>${svgIcon('chevronDown', 'icon-sm')}`;
         $('#btn-backup-share').innerHTML = `${svgIcon('share', 'icon-sm')}<span>OneDrive로 보내기 (공유)</span>`;
-        $('#btn-backup-json').innerHTML = `${svgIcon('download', 'icon-sm')}<span>JSON 백업 다운로드</span>`;
-        $('#btn-import-json').innerHTML = `${svgIcon('upload', 'icon-sm')}<span>JSON 불러오기</span>`;
+        $('#btn-backup-json').innerHTML = `${svgIcon('download', 'icon-sm')}<span>동기화 파일 다운로드</span>`;
+        $('#btn-import-json').innerHTML = `${svgIcon('upload', 'icon-sm')}<span>동기화 파일 불러오기</span>`;
         $('#btn-display-menu').innerHTML = `${svgIcon('sliders', 'icon-sm')}<span>화면/저장 설정</span>`;
         $('#btn-back-all-meetings').innerHTML = `${svgIcon('arrowLeft', 'icon-sm')}<span>전체 회의 목록 보기</span>`;
         $('#delete-modal-icon').innerHTML = svgIcon('alert');
+        $('#stale-modal-icon').innerHTML = svgIcon('alert');
 
-        if (!hasDirectFSA) {
+        if (isMobileMode) {
           document.body.classList.add('mobile-sync-mode');
           $('#empty-connect-file').textContent = 'OneDrive에서 불러오기';
         }
+        updateMobileSyncButtons();
 
         document.querySelectorAll('[data-icon]').forEach((el) => {
           el.innerHTML = svgIcon(el.dataset.icon);
@@ -3970,7 +4216,7 @@
           openModal('connect-choice-modal');
         });
         $('#empty-connect-file').addEventListener('click', () => {
-          if (!hasDirectFSA) {
+          if (isMobileMode) {
             $('#file-import-input').click();
           } else if (pendingHandleRecord) {
             approvePendingHandle();
@@ -3980,7 +4226,7 @@
         });
         $('#btn-change-sync-path').addEventListener('click', () => {
           closeHeaderPopovers();
-          if (!hasDirectFSA) {
+          if (isMobileMode) {
             $('#file-import-input').click();
           } else {
             openModal('connect-choice-modal');
@@ -4220,7 +4466,15 @@
         $('#btn-merge-combine').addEventListener('click', () => {
           if (!ui.pendingMerge) return;
           const { data, record, fileHandle: fHandle } = ui.pendingMerge;
-          state = mergeDatasets(data, buildSyncPayload());
+          saveUndoSnapshot();
+          const beforeIncoming = JSON.stringify({ projects: data.projects, tasks: data.tasks, deleted_ids: data.deleted_ids });
+          const merged = mergeDatasets(data, buildSyncPayload());
+          state = merged;
+          hasPulledThisSession = true;
+          const afterMerged = JSON.stringify({ projects: merged.projects, tasks: merged.tasks, deleted_ids: merged.deleted_ids });
+          if (isMobileMode) {
+            unsentChangeCount = afterMerged !== beforeIncoming ? Math.max(unsentChangeCount, 1) : 0;
+          }
           if (record && fHandle) {
             syncHandleRecord = record;
             pendingHandleRecord = null;
@@ -4231,17 +4485,24 @@
           closeModal('merge-modal');
           saveToLocalStorage();
           applyPrefsFromState();
-          isDirty = Boolean(activeFileHandle);
+          isDirty = Boolean(activeFileHandle) || (isMobileMode && unsentChangeCount > 0);
           updateSyncBadge();
           renderAll();
           if (activeFileHandle) queueFileWrite();
-          toast('중복 및 삭제 이력을 반영해 데이터를 병합했습니다.');
+          toast(
+            '중복 및 삭제 이력을 반영해 데이터를 병합했습니다.',
+            false,
+            record ? null : { label: '실행 취소', onClick: undoLastImport }
+          );
         });
 
         $('#btn-merge-overwrite').addEventListener('click', async () => {
           if (!ui.pendingMerge) return;
           const { data, record, fileHandle: fHandle } = ui.pendingMerge;
+          saveUndoSnapshot();
           state = data;
+          hasPulledThisSession = true;
+          unsentChangeCount = 0;
           if (record && fHandle) {
             syncHandleRecord = record;
             pendingHandleRecord = null;
@@ -4261,7 +4522,18 @@
           isDirty = false;
           updateSyncBadge();
           renderAll();
-          toast('불러온 파일 데이터로 덮어썼습니다.');
+          toast(
+            '불러온 파일 데이터로 덮어썼습니다.',
+            false,
+            record ? null : { label: '실행 취소', onClick: undoLastImport }
+          );
+        });
+
+        $('#btn-stale-proceed').addEventListener('click', () => {
+          if (!ui.pendingStale) return;
+          const { data, record, fileHandle: fHandle } = ui.pendingStale;
+          closeModal('stale-version-modal');
+          presentMergeOrLoad(data, record, fHandle);
         });
 
         // Modal close buttons, backdrop clicks, Escape key
@@ -4282,12 +4554,10 @@
       }
 
       async function restoreSavedSyncHandle() {
-        if (!hasDirectFSA) return;
+        if (isMobileMode || !hasDirectFSA) return;
         const saved = await idbLoadHandle();
         if (!saved || !saved.handle || typeof saved.handle.queryPermission !== 'function') {
-          if (!hasAnyData(state)) {
-            openModal('connect-choice-modal');
-          }
+          openModal('connect-choice-modal');
           return;
         }
         try {
@@ -4297,14 +4567,16 @@
           } else if (perm === 'prompt') {
             pendingHandleRecord = saved;
             updateSyncBadge();
-            toast(`'${saved.name}' 연결이 복원되었습니다. 상단 [권한 승인] 버튼을 1회 클릭하세요.`);
+            toast(`'${saved.name}' 연결이 복원되었습니다. 상단 [권한 승인 필요] 버튼을 1회 클릭하세요.`);
           } else {
             await idbClearHandle();
             updateSyncBadge();
+            openModal('connect-choice-modal');
           }
         } catch (err) {
           await idbClearHandle();
           updateSyncBadge();
+          openModal('connect-choice-modal');
         }
       }
 
