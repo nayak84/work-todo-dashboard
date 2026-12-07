@@ -1,0 +1,4335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>업무 To-Do &amp; 회의 F/up 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Roboto+Condensed:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --app-width: 1280px;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --surface-hover: #EEF2F7;
+      --border: #DCE3EC;
+      --border-strong: #CBD5E1;
+      --text: #1E293B;
+      --text-strong: #0F172A;
+      --muted: #64748B;
+      --muted-soft: #94A3B8;
+      --accent: #1E293B;
+      --accent-hover: #0F172A;
+      --accent-2: #334155;
+      --accent-soft: #E2E8F0;
+      --accent-text: #1E293B;
+      --success: #3B6E5C;
+      --success-bg: #ECF5F1;
+      --success-border: #C8E0D6;
+      --warning: #9A5B13;
+      --warning-bg: #FEF6E7;
+      --warning-border: #F2D7A3;
+      --danger: #9B2C2C;
+      --danger-bg: #FDF0F0;
+      --danger-border: #E8C0C0;
+      --info: #375A7F;
+      --info-bg: #EDF3FA;
+      --info-border: #C9DAEE;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 18px 46px rgba(15, 23, 42, 0.16);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    html.mode-meeting,
+    body.mode-meeting {
+      --bg: #F5F4F0;
+      --surface: #FFFFFF;
+      --surface-subtle: #FAF9F6;
+      --surface-hover: #EFECE5;
+      --border: #DDD9D0;
+      --border-strong: #C9C4B8;
+      --text: #292B2E;
+      --text-strong: #1F242B;
+      --muted: #64676D;
+      --muted-soft: #8E9299;
+      --accent: #374151;
+      --accent-hover: #1F2937;
+      --accent-2: #526071;
+      --accent-soft: #E7E5DF;
+      --accent-text: #374151;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto Condensed', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    html { min-height: 100%; }
+    body { min-height: 100vh; }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.35;
+    }
+
+    svg.icon {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    svg.icon-sm { width: 13px; height: 13px; }
+    svg.icon-lg { width: 18px; height: 18px; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    /* ================= Header ================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      min-height: 58px;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .header-inner {
+      width: min(var(--app-width), calc(100% - 32px));
+      height: 58px;
+      min-height: 58px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0;
+      flex-wrap: nowrap;
+      transition: width 0.2s ease;
+    }
+
+    body.width-full .header-inner,
+    body.width-full .main-container {
+      width: 96%;
+      max-width: none;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-xs);
+      transition: background-color 0.2s ease;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn.sync-connected {
+      color: var(--success);
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .hdr-btn.sync-dirty {
+      color: var(--warning);
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+    }
+
+    .hdr-btn.sync-disconnected {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .hdr-btn.sync-disconnected-clean {
+      color: var(--warning);
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+    }
+
+    /* Mode Switcher */
+    .mode-switcher {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover { color: var(--text-strong); }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .mode-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .mode-btn.active .mode-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    /* Header Right Controls */
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+      justify-content: flex-end;
+    }
+
+    .dropdown-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .dropdown-menu,
+    .popover-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 60;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      display: none;
+    }
+
+    .dropdown-menu.open,
+    .popover-menu.open {
+      display: block;
+    }
+
+    .dropdown-menu {
+      min-width: 185px;
+      padding: 5px;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: left;
+      white-space: nowrap;
+      transition: background-color 0.12s ease;
+    }
+
+    .dropdown-item:hover {
+      background: var(--surface-hover);
+      color: var(--text-strong);
+    }
+
+    .popover-menu {
+      width: 280px;
+      padding: 12px;
+    }
+
+    .popover-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .popover-section + .popover-section {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .popover-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .hdr-btn-file-name {
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-label {
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .seg-btn {
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover { color: var(--text-strong); }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text-strong);
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .zoom-step-btn {
+      width: 24px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .zoom-step-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-strong);
+    }
+
+    .zoom-readout {
+      min-width: 40px;
+      height: 26px;
+      padding: 0 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-readout:hover { color: var(--accent); }
+
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: var(--shadow-xs);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .hdr-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .hdr-btn.hdr-btn-accent {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .hdr-btn.hdr-btn-accent:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* ================= Main 12-Col Grid ================= */
+    .main-container {
+      width: min(var(--app-width), calc(100% - 32px));
+      margin: 0 auto;
+      padding: 20px 0 48px;
+      transition: width 0.2s ease;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .layout-grid {
+        grid-template-columns: 360px minmax(0, 1fr);
+      }
+      .left-col {
+        position: sticky;
+        top: 74px;
+      }
+      .right-col {
+        min-width: 0;
+      }
+    }
+
+    /* ================= Panels & Forms ================= */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    .panel-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .field-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .input-ctrl {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      color: var(--text-strong);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-ctrl:focus {
+      background: var(--surface);
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(51, 65, 85, 0.12);
+    }
+
+    textarea.input-ctrl {
+      resize: vertical;
+      min-height: 60px;
+      line-height: 1.45;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover { background: var(--surface-subtle); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--danger);
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-danger:hover { background: #7F2323; }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-strong);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* ================= Recurring Accordion ================= */
+    .recur-box {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .recur-panel {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .recur-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .weekday-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .weekday-btn {
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: all 0.12s ease;
+    }
+
+    .weekday-btn:hover { background: var(--surface-hover); }
+    .weekday-btn.sat { color: var(--info); }
+    .weekday-btn.sun { color: var(--danger); }
+
+    .weekday-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .mini-select, .mini-input {
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .mini-select:focus, .mini-input:focus { border-color: var(--accent-2); }
+
+    .monthly-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= Meeting Context Box ================= */
+    .context-banner {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .context-banner strong { color: var(--text-strong); }
+
+    .fup-entry-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .fup-entry-row .input-ctrl {
+      flex: 1;
+      background: var(--surface);
+      border-width: 1.5px;
+    }
+
+    .fup-entry-row .btn-primary {
+      height: auto;
+      padding: 0 14px;
+      flex-shrink: 0;
+    }
+
+    /* ================= Right Panel: Project Tabs & Filters ================= */
+    .right-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tabs-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .project-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .project-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .project-tab:hover {
+      background: var(--surface);
+      color: var(--text-strong);
+    }
+
+    .project-tab.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .filter-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-wrap .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px 0 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      color: var(--text-strong);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      background: var(--surface);
+      border-color: var(--accent-2);
+    }
+
+    .toggle-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 38px;
+      height: 21px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      border: 1px solid var(--border-strong);
+      transition: background-color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: var(--shadow-xs);
+      transition: transform 0.18s ease;
+    }
+
+    .toggle-switch-wrap.on .switch-track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle-switch-wrap.on .switch-thumb {
+      transform: translateX(17px);
+    }
+
+    /* ================= Todo Date -> Project -> Task Grouping ================= */
+    .todo-group-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .date-group-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .date-group-card {
+        flex-direction: row;
+        align-items: stretch;
+      }
+    }
+
+    .date-rail {
+      background: var(--surface-subtle);
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .date-rail {
+        width: 126px;
+        border-bottom: none;
+        border-right: 1px solid var(--border);
+        align-items: center;
+        padding: 6px 10px;
+      }
+    }
+
+    .date-str {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-strong);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .dday-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .dday-badge.overdue {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .dday-badge.today {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+
+    .dday-badge.tomorrow {
+      background: var(--info-bg);
+      color: var(--info);
+      border-color: var(--info-border);
+    }
+
+    .project-groups-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-subgroup {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+    }
+
+    .project-subgroup:first-child { border-top: none; }
+
+    .project-rail {
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .tasks-sublist {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .project-groups-col {
+        display: grid;
+        grid-template-columns: minmax(48px, max-content) minmax(0, 1fr);
+      }
+      .project-groups-col.no-project-rail {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .project-subgroup {
+        display: contents;
+      }
+      .project-rail {
+        padding: 5px 8px;
+        display: flex;
+        align-items: center;
+        border-top: 1px solid var(--border);
+      }
+      .tasks-sublist {
+        border-top: 1px solid var(--border);
+      }
+      .project-subgroup:first-child .project-rail,
+      .project-subgroup:first-child .tasks-sublist {
+        border-top: none;
+      }
+    }
+
+    .project-pill {
+      display: inline-block;
+      max-width: 136px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Low-saturation deterministic pill variants */
+    .pill-tone-0 { background: #F1F5F9; color: #334155; border-color: #CBD5E1; }
+    .pill-tone-1 { background: #EFF4F9; color: #2C4A6B; border-color: #C7D7E8; }
+    .pill-tone-2 { background: #EFF5F2; color: #2E5747; border-color: #C5DDD3; }
+    .pill-tone-3 { background: #F4F2F7; color: #4A3E63; border-color: #D7D0E3; }
+    .pill-tone-4 { background: #F8F4EC; color: #6B4E23; border-color: #E5D7BF; }
+    .pill-tone-5 { background: #F4F4F5; color: #3F3F46; border-color: #D4D4D8; }
+
+    .todo-item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 10px;
+      min-height: 36px;
+      border-top: 1px solid #F1F4F8;
+      transition: background-color 0.12s ease;
+    }
+
+    .todo-item-row:first-child { border-top: none; }
+    .todo-item-row:hover { background: var(--surface-subtle); }
+
+    .cat-col {
+      min-width: 52px;
+      max-width: 84px;
+      width: auto;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-strong);
+      line-height: 1.4;
+    }
+
+    .detail-check-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .detail-check-wrap input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .detail-text {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .detail-text.done {
+      text-decoration: line-through;
+      color: var(--muted-soft);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .todo-item-row:hover .row-actions,
+    .todo-item-row:focus-within .row-actions,
+    .fup-item-row:hover .row-actions,
+    .fup-item-row:focus-within .row-actions {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      .row-actions { opacity: 1; }
+    }
+
+    /* ================= Empty Guidance Panel ================= */
+    .empty-panel {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 44px 24px;
+      text-align: center;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .empty-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin: 0;
+    }
+
+    .empty-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0;
+      max-width: 460px;
+      line-height: 1.55;
+    }
+
+    .empty-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ================= Meeting Cards View ================= */
+    .focus-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .focus-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    .focus-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .meeting-cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .meeting-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .meeting-card.collapsed .meeting-body,
+    .meeting-card.collapsed .meeting-footer {
+      display: none;
+    }
+
+    .meeting-card-header {
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .meeting-card.collapsed .meeting-card-header { border-bottom: none; }
+
+    .meeting-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    .meeting-date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--text-strong);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .meeting-title-btn {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-strong);
+      text-align: left;
+      padding: 2px 4px;
+      border-radius: 5px;
+      transition: background-color 0.12s ease;
+    }
+
+    .meeting-title-btn:hover { background: var(--surface-hover); }
+
+    .dept-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .meeting-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .progress-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .progress-pill.all-done {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .meeting-body {
+      padding: 4px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fup-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 6px;
+      min-height: 34px;
+      border-top: 1px solid #F0EFEA;
+      border-radius: 6px;
+    }
+
+    .fup-item-row:first-child { border-top: none; }
+    .fup-item-row:hover { background: var(--surface-subtle); }
+
+    .fup-item-row .detail-text.done {
+      text-decoration: line-through;
+      color: var(--muted-soft);
+    }
+
+    .fup-controls {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .fup-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+      margin: 0 3px;
+    }
+
+    .meeting-footer {
+      padding: 9px 12px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meeting-footer .input-ctrl {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+      background: var(--surface);
+    }
+
+    .meeting-footer .btn-primary {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* ================= Modals ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-dialog {
+      width: min(500px, 100%);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-dialog.modal-sm { width: min(410px, 100%); }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin: 0;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .project-add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .project-add-row .input-ctrl { flex: 1; height: 36px; }
+    .project-add-row .btn-primary { height: 36px; flex-shrink: 0; }
+
+    .project-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .project-manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .project-manage-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .project-manage-count {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .choice-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-card-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .choice-card-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .choice-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 2px;
+    }
+
+    .choice-card-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .confirm-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .confirm-icon-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ================= Toast Stack ================= */
+    .toast-stack {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 240px;
+      max-width: 380px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: #1E293B;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24);
+      pointer-events: auto;
+      animation: toast-in 0.18s ease-out;
+    }
+
+    .toast-item.error { background: #8B2626; }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mobile-only-sync { display: none; }
+    body.mobile-sync-mode #btn-connect-file { display: none; }
+    body.mobile-sync-mode .mobile-only-sync { display: inline-flex; }
+
+    .mobile-drawer-toggle {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    @media (max-width: 1023px) {
+      .mobile-drawer-toggle { display: flex; }
+      .left-col.mobile-collapsed .panel-card { display: none; }
+      .row-actions { opacity: 1; }
+      .icon-btn { width: 30px; height: 30px; }
+    }
+
+    @media (max-width: 960px) {
+      .header-inner { height: auto; flex-wrap: wrap; padding: 8px 0; }
+      .header-left { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+      .header-controls { width: 100%; flex-wrap: wrap; justify-content: flex-end; }
+      .header-divider { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .main-container, .header-inner { width: calc(100% - 20px); }
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="brand-area">
+          <div class="brand-mark" id="brand-mark" aria-hidden="true"></div>
+          <div class="brand-title">업무 To-Do &amp; 회의 F/up</div>
+        </div>
+
+        <span class="header-divider" aria-hidden="true"></span>
+
+        <nav class="mode-switcher" aria-label="워크스페이스 모드">
+          <button type="button" id="mode-btn-todo" class="mode-btn active">
+            <span class="mode-btn-icon" data-icon="check"></span>
+            <span>업무 To-Do 관리</span>
+            <span id="mode-count-todo" class="mode-count tabular">0</span>
+          </button>
+          <button type="button" id="mode-btn-meeting" class="mode-btn">
+            <span class="mode-btn-icon" data-icon="clipboard"></span>
+            <span>회의록 F/up 관리</span>
+            <span id="mode-count-meeting" class="mode-count tabular">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" id="btn-project-manage" class="hdr-btn"></button>
+        <button type="button" id="btn-connect-file" class="hdr-btn"></button>
+        <button type="button" id="btn-mobile-pull" class="hdr-btn mobile-only-sync"></button>
+        <button type="button" id="btn-mobile-push" class="hdr-btn hdr-btn-accent mobile-only-sync"></button>
+
+        <div class="dropdown-wrap">
+          <button type="button" id="btn-backup-menu" class="hdr-btn" aria-haspopup="true" aria-expanded="false"></button>
+          <div id="backup-dropdown-menu" class="dropdown-menu" role="menu">
+            <button type="button" id="btn-backup-share" class="dropdown-item" role="menuitem"></button>
+            <button type="button" id="btn-backup-json" class="dropdown-item" role="menuitem"></button>
+            <button type="button" id="btn-import-json" class="dropdown-item" role="menuitem"></button>
+          </div>
+        </div>
+
+        <div class="dropdown-wrap">
+          <button type="button" id="btn-display-menu" class="hdr-btn" aria-haspopup="true" aria-expanded="false" title="화면 및 저장 설정"></button>
+          <div id="display-popover" class="popover-menu" role="dialog" aria-label="화면 및 저장 설정">
+            <div class="popover-section">
+              <span class="popover-label">화면 폭</span>
+              <div class="seg-group" style="width:100%;justify-content:space-between;">
+                <button type="button" class="seg-btn active" style="flex:1;" data-width="1280">표준 1280px</button>
+                <button type="button" class="seg-btn" style="flex:1;" data-width="1560">와이드 1560px</button>
+                <button type="button" class="seg-btn" style="flex:1;" data-width="full">전체폭 96%</button>
+              </div>
+            </div>
+            <div class="popover-section">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="popover-label">UI 배율</span>
+                <div class="zoom-group">
+                  <button type="button" id="zoom-out-btn" class="zoom-step-btn" title="축소 (-5%)"></button>
+                  <button type="button" id="zoom-reset-btn" class="zoom-readout tabular" title="100%로 초기화">100%</button>
+                  <button type="button" id="zoom-in-btn" class="zoom-step-btn" title="확대 (+5%)"></button>
+                </div>
+              </div>
+            </div>
+            <div id="popover-sync-section" class="popover-section">
+              <span class="popover-label">OneDrive 동기화 경로</span>
+              <div id="popover-sync-path" class="truncate" style="font-size:11.5px;color:var(--text);">연결된 폴더/파일 없음</div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" id="btn-change-sync-path" class="btn-secondary" style="flex:1;height:28px;font-size:11.5px;">연결 폴더/파일 경로 변경</button>
+                <button type="button" id="btn-disconnect-sync" class="btn-ghost hidden" style="height:28px;font-size:11.5px;">해제</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 12-Column Grid -->
+  <main class="main-container">
+    <div class="layout-grid">
+      <!-- Left Sticky Input Panel (4 Cols / 360px) -->
+      <aside id="left-col" class="left-col">
+        <button type="button" id="mobile-input-toggle-btn" class="mobile-drawer-toggle" aria-expanded="true"></button>
+        <!-- Mode A: Todo Input Form -->
+        <section id="left-todo-panel" class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span data-icon="check"></span>
+              <span>일반 할 일 등록</span>
+            </h2>
+            <span class="panel-hint">Ctrl+Enter 등록</span>
+          </div>
+
+          <form id="todo-form" class="form-stack">
+            <div class="field-group">
+              <label class="field-label" for="form-project">프로젝트</label>
+              <select id="form-project" class="input-ctrl" required>
+                <option value="">프로젝트 선택...</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="form-category">업무 항목 (Category)</label>
+              <input id="form-category" type="text" list="category-suggestions" class="input-ctrl" autocomplete="off" placeholder="업무 분류 입력" required />
+              <datalist id="category-suggestions"></datalist>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="form-detail">상세 할 일</label>
+              <textarea id="form-detail" rows="2" class="input-ctrl" placeholder="구체적인 실행 사항이나 메모를 입력하세요" required></textarea>
+            </div>
+
+            <div class="field-group">
+              <label id="form-due-date-label" class="field-label" for="form-due-date">마감 목표일</label>
+              <input id="form-due-date" type="date" class="input-ctrl tabular" required />
+            </div>
+
+            <!-- Recurring Accordion -->
+            <div class="recur-box">
+              <label class="check-label">
+                <input type="checkbox" id="form-is-recurring" />
+                <span>반복 업무로 등록 (정기 일정 자동 생성)</span>
+              </label>
+
+              <div id="recurring-panel" class="recur-panel hidden">
+                <div class="recur-row">
+                  <span class="field-label">반복 주기</span>
+                  <div class="seg-group">
+                    <button type="button" id="btn-recur-weekly" class="seg-btn active">매주</button>
+                    <button type="button" id="btn-recur-monthly" class="seg-btn">매월</button>
+                  </div>
+                </div>
+
+                <!-- Weekly options -->
+                <div id="weekly-options" class="field-group">
+                  <span class="field-sub">반복 요일 선택 (최소 1개 유지)</span>
+                  <div class="weekday-grid" id="weekday-grid">
+                    <button type="button" class="weekday-btn" data-wd="1">월</button>
+                    <button type="button" class="weekday-btn" data-wd="2">화</button>
+                    <button type="button" class="weekday-btn" data-wd="3">수</button>
+                    <button type="button" class="weekday-btn" data-wd="4">목</button>
+                    <button type="button" class="weekday-btn active" data-wd="5">금</button>
+                    <button type="button" class="weekday-btn sat" data-wd="6">토</button>
+                    <button type="button" class="weekday-btn sun" data-wd="0">일</button>
+                  </div>
+                </div>
+
+                <!-- Monthly options -->
+                <div id="monthly-options" class="field-group hidden">
+                  <span class="field-sub">매월 반복 기준</span>
+                  <div class="monthly-controls">
+                    <select id="monthly-mode" class="mini-select">
+                      <option value="weekday">특정 주차/요일</option>
+                      <option value="day">날짜 직접 입력</option>
+                    </select>
+
+                    <div id="monthly-weekday-picker" class="monthly-controls" style="flex:1;">
+                      <select id="monthly-week-num" class="mini-select">
+                        <option value="1">첫째 주</option>
+                        <option value="2">둘째 주</option>
+                        <option value="3">셋째 주</option>
+                        <option value="4">넷째 주</option>
+                        <option value="last" selected>마지막 주</option>
+                      </select>
+                      <select id="monthly-weekday" class="mini-select" style="flex:1;">
+                        <option value="1">월요일</option>
+                        <option value="2">화요일</option>
+                        <option value="3">수요일</option>
+                        <option value="4">목요일</option>
+                        <option value="5" selected>금요일</option>
+                      </select>
+                    </div>
+
+                    <div id="monthly-day-picker" class="monthly-controls hidden">
+                      <input type="number" id="monthly-day-num" min="1" max="31" value="25" class="mini-input tabular" style="width:64px;text-align:center;font-weight:700;" />
+                      <span>일</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="recur-row" style="padding-top:8px;border-top:1px solid var(--border);">
+                  <div class="monthly-controls">
+                    <span class="field-sub">생성 기간</span>
+                    <select id="recur-duration" class="mini-select">
+                      <option value="1">향후 1개월</option>
+                      <option value="3" selected>향후 3개월</option>
+                      <option value="6">향후 6개월</option>
+                    </select>
+                  </div>
+                  <label class="check-label" style="font-weight:600;">
+                    <input type="checkbox" id="recur-skip-holidays" checked />
+                    <span>공휴일 제외</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-submit-todo" class="btn-primary">
+              <span data-icon="plus"></span>
+              <span id="btn-submit-todo-text">할 일 등록</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Mode B: Meeting F/up Continuous Input Form -->
+        <section id="left-meeting-panel" class="panel-card hidden">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span data-icon="clipboard"></span>
+              <span>회의록 F/up 연속 입력</span>
+            </h2>
+            <span class="panel-hint">Enter 즉시 추가</span>
+          </div>
+
+          <div class="form-stack">
+            <div class="context-banner">
+              <strong>연속 등록 모드</strong> · 회의 정보 설정 후 하단 F/up 입력창에서 <strong>Enter</strong>를 누르면 입력창만 비워지고 연속 등록됩니다.
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="fup-meeting-name">회의명</label>
+                <span class="field-sub">기존 회의 자동완성</span>
+              </div>
+              <input id="fup-meeting-name" type="text" list="meeting-name-suggestions" class="input-ctrl" autocomplete="off" placeholder="회의명 입력" />
+              <datalist id="meeting-name-suggestions"></datalist>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label class="field-label" for="fup-meeting-date">회의 일자</label>
+                <input id="fup-meeting-date" type="date" class="input-ctrl tabular" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fup-dept">회의 주관부서</label>
+                <input id="fup-dept" type="text" list="dept-suggestions" class="input-ctrl" autocomplete="off" placeholder="주관부서 입력" />
+                <datalist id="dept-suggestions"></datalist>
+              </div>
+            </div>
+
+            <div class="field-group" style="padding-top:10px;border-top:1px solid var(--border);">
+              <div class="field-label-row">
+                <label class="field-label" for="fup-action-input">F/up 할 일</label>
+                <span class="field-sub">Enter 즉시 등록</span>
+              </div>
+              <div class="fup-entry-row">
+                <input id="fup-action-input" type="text" class="input-ctrl" autocomplete="off" placeholder="F/up 사항 입력 후 Enter..." />
+                <button type="button" id="btn-add-fup" class="btn-primary">추가</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Main Workspace (8 Cols) -->
+      <section class="right-col">
+        <!-- Mode A Right View: Project Tabs + Filter Bar + Grouped Todo List -->
+        <div id="right-todo-view" class="right-shell">
+          <div id="todo-empty-projects" class="empty-panel hidden">
+            <div class="empty-icon-box" data-icon="folder"></div>
+            <p class="empty-title">등록된 프로젝트가 없습니다</p>
+            <p class="empty-desc">상단의 [프로젝트 관리]에서 첫 프로젝트를 등록하거나, 기존 [저장 파일 연결 / 불러오기]로 데이터를 복원하세요.</p>
+            <div class="empty-actions">
+              <button type="button" id="empty-open-projects" class="btn-primary">프로젝트 관리</button>
+              <button type="button" id="empty-connect-file" class="btn-secondary">OneDrive 폴더/파일 연결</button>
+            </div>
+          </div>
+
+          <div id="todo-workspace-card" class="tabs-card">
+            <div id="project-tabs-bar" class="project-tabs-bar"></div>
+            <div class="filter-toolbar">
+              <div class="search-wrap">
+                <span class="search-icon" data-icon="search"></span>
+                <input id="todo-search-input" type="text" class="search-input" placeholder="프로젝트, 업무 항목, 상세 내용 키워드 검색..." />
+              </div>
+              <label id="completed-toggle-wrap" class="toggle-switch-wrap" tabindex="0" role="switch" aria-checked="false">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span>완료 포함</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="todo-list-container"></div>
+        </div>
+
+        <!-- Mode B Right View: Meeting Search + Grouped Meeting Cards -->
+        <div id="right-meeting-view" class="right-shell hidden">
+          <div class="tabs-card">
+            <div class="filter-toolbar">
+              <div class="search-wrap">
+                <span class="search-icon" data-icon="search"></span>
+                <input id="meeting-search-input" type="text" class="search-input" placeholder="회의명, 주관부서, F/up 내용 검색..." />
+              </div>
+              <span id="meeting-summary-label" class="field-sub tabular"></span>
+            </div>
+          </div>
+
+          <div id="meeting-focus-banner" class="focus-banner hidden">
+            <div class="focus-banner-left">
+              <span class="focus-dot"></span>
+              <span id="meeting-focus-title">확장 보기</span>
+            </div>
+            <button type="button" id="btn-back-all-meetings" class="btn-ghost"></button>
+          </div>
+
+          <div id="meeting-list-container"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <input id="file-import-input" type="file" accept="application/json,.json" class="hidden" />
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Project Management Modal -->
+  <div id="project-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="project-modal-title" class="modal-title">프로젝트 관리</h3>
+        <button type="button" class="icon-btn" data-close-modal="project-modal" title="닫기"></button>
+      </div>
+      <div class="modal-body">
+        <div class="project-add-row">
+          <input id="new-project-input" type="text" class="input-ctrl" placeholder="새 프로젝트명 입력..." />
+          <button type="button" id="btn-add-project" class="btn-primary">추가</button>
+        </div>
+        <div id="project-manage-list" class="project-manage-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="project-modal">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Edit Modal -->
+  <div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="edit-modal-title" class="modal-title">항목 수정</h3>
+        <button type="button" class="icon-btn" data-close-modal="edit-modal" title="닫기"></button>
+      </div>
+      <form id="edit-task-form">
+        <div class="modal-body">
+          <input type="hidden" id="edit-task-id" />
+          <input type="hidden" id="edit-task-type" />
+
+          <div id="edit-todo-fields" class="form-stack">
+            <div class="field-group">
+              <label class="field-label" for="edit-project">프로젝트</label>
+              <select id="edit-project" class="input-ctrl"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="edit-category">업무 항목 (Category)</label>
+              <input id="edit-category" type="text" list="category-suggestions" class="input-ctrl" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="edit-todo-detail">상세 할 일</label>
+              <textarea id="edit-todo-detail" rows="3" class="input-ctrl"></textarea>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="edit-due-date">마감 목표일</label>
+              <input id="edit-due-date" type="date" class="input-ctrl tabular" />
+            </div>
+          </div>
+
+          <div id="edit-meeting-fields" class="form-stack hidden">
+            <div class="field-group">
+              <label class="field-label" for="edit-meeting-name">회의명</label>
+              <input id="edit-meeting-name" type="text" list="meeting-name-suggestions" class="input-ctrl" />
+            </div>
+            <div class="form-row-2">
+              <div class="field-group">
+                <label class="field-label" for="edit-meeting-date">회의 일자</label>
+                <input id="edit-meeting-date" type="date" class="input-ctrl tabular" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="edit-dept">회의 주관부서</label>
+                <input id="edit-dept" type="text" list="dept-suggestions" class="input-ctrl" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="edit-meeting-detail">F/up 할 일</label>
+              <textarea id="edit-meeting-detail" rows="3" class="input-ctrl"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="edit-modal">취소</button>
+          <button type="submit" class="btn-primary">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Delete Confirm Modal -->
+  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="delete-modal-title" class="modal-title">삭제 확인</h3>
+        <button type="button" class="icon-btn" data-close-modal="delete-modal" title="닫기"></button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-row">
+          <div class="confirm-icon-circle" id="delete-modal-icon"></div>
+          <div>
+            <div style="font-weight:700;color:var(--text-strong);margin-bottom:4px;">이 항목을 삭제하시겠습니까?</div>
+            <div id="delete-modal-preview" style="font-size:12px;color:var(--muted);line-height:1.45;word-break:break-word;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="delete-modal">취소</button>
+        <button type="button" id="btn-confirm-delete" class="btn-danger">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- File Connect / Reconnect Choice Modal -->
+  <div id="connect-choice-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="connect-choice-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="connect-choice-title" class="modal-title">OneDrive 동기화 폴더 / 파일 연결</h3>
+        <button type="button" class="icon-btn" data-close-modal="connect-choice-modal" title="닫기"></button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.55;">
+          OneDrive 동기화 폴더를 1회 연결하면 내부의 <strong style="color:var(--text-strong);">work_todo_sync.json</strong>을 단일 원천으로 자동 읽기/쓰기 및 양방향 병합을 수행합니다.
+        </div>
+        <div class="choice-card-list">
+          <button type="button" id="btn-choice-open-folder" class="choice-card-btn">
+            <span data-icon="folder" style="margin-top:2px;"></span>
+            <div>
+              <div class="choice-card-title">OneDrive 동기화 폴더 연결 (권장)</div>
+              <div class="choice-card-desc">폴더 내 work_todo_sync.json을 자동으로 읽거나 생성하고, 연결 정보를 브라우저에 영구 저장합니다.</div>
+            </div>
+          </button>
+          <button type="button" id="btn-choice-open-existing" class="choice-card-btn">
+            <span data-icon="link" style="margin-top:2px;"></span>
+            <div>
+              <div class="choice-card-title">기존 work_todo_sync.json 파일 직접 연결</div>
+              <div class="choice-card-desc">폴더 선택이 제한된 경우 기존 JSON 파일을 직접 선택해 연결합니다.</div>
+            </div>
+          </button>
+          <button type="button" id="btn-choice-create-new" class="choice-card-btn">
+            <span data-icon="save" style="margin-top:2px;"></span>
+            <div>
+              <div class="choice-card-title">새 work_todo_sync.json 파일 만들기</div>
+              <div class="choice-card-desc">원하는 위치에 새 JSON 파일을 생성해 현재 데이터를 즉시 동기화합니다.</div>
+            </div>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="connect-choice-modal">나중에 연결</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Merge / Overwrite Modal -->
+  <div id="merge-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="merge-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="merge-modal-title" class="modal-title">데이터 복원 방식 선택</h3>
+        <button type="button" class="icon-btn" data-close-modal="merge-modal" title="닫기"></button>
+      </div>
+      <div class="modal-body">
+        <div id="merge-modal-summary" style="font-size:12.5px;color:var(--text);line-height:1.5;"></div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.45;">
+          병합(Merge)을 선택하면 고유 ID 기준으로 중복을 제거하여 두 데이터를 안전하게 합칩니다.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="merge-modal">취소</button>
+        <button type="button" id="btn-merge-overwrite" class="btn-danger">기존 파일로 덮어쓰기</button>
+        <button type="button" id="btn-merge-combine" class="btn-primary">병합 (Merge)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SYNC_FILENAME = 'work_todo_sync.json';
+      const LS_DATA_KEY = 'workTodoDashboard.sync.v1';
+      const LEGACY_DATA_KEY = 'workTodoDashboard.data.v1';
+      const LEGACY_PREF_KEY = 'workTodoDashboard.prefs.v1';
+      const IDB_NAME = 'WorkTodoSyncDB';
+      const IDB_STORE = 'handles';
+      const IDB_KEY = 'primary';
+
+      // 2026~2028 대한민국 법정 공휴일 및 대체공휴일
+      const KOREAN_HOLIDAYS = new Set([
+        // 2026
+        '2026-01-01', '2026-02-16', '2026-02-17', '2026-02-18',
+        '2026-03-01', '2026-03-02', '2026-05-05', '2026-05-24', '2026-05-25',
+        '2026-06-06', '2026-08-15', '2026-08-17',
+        '2026-09-24', '2026-09-25', '2026-09-26',
+        '2026-10-03', '2026-10-05', '2026-10-09', '2026-12-25',
+        // 2027
+        '2027-01-01', '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09',
+        '2027-03-01', '2027-05-05', '2027-05-13', '2027-06-06',
+        '2027-08-15', '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16',
+        '2027-10-03', '2027-10-04', '2027-10-09', '2027-10-11', '2027-12-25', '2027-12-27',
+        // 2028
+        '2028-01-01', '2028-01-26', '2028-01-27', '2028-01-28',
+        '2028-03-01', '2028-05-02', '2028-05-05', '2028-06-06', '2028-08-15',
+        '2028-10-02', '2028-10-03', '2028-10-04', '2028-10-05', '2028-10-09', '2028-12-25'
+      ]);
+
+      // Monochrome 1.5px stroke SVG icons
+      const ICON_PATHS = {
+        check: '<path d="M5 12.5 9.5 17 19 7"/>',
+        clipboard: '<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/>',
+        folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+        settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
+        save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+        download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
+        upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
+        link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+        search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        minus: '<path d="M5 12h14"/>',
+        edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+        trash: '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
+        chevronUp: '<path d="m6 15 6-6 6 6"/>',
+        chevronDown: '<path d="m6 9 6 6 6-6"/>',
+        expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+        arrowLeft: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+        close: '<path d="M6 6l12 12M18 6 6 18"/>',
+        alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
+        sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+        share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51 15.42 17.49M15.41 6.51 8.59 10.49"/>'
+      };
+
+      function svgIcon(name, extraClass = '') {
+        const path = ICON_PATHS[name] || '';
+        return `<svg class="icon ${extraClass}" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+      }
+
+      // Application State (Zero Hardcoded Data, Unified v1 Schema)
+      let state = {
+        version: 1,
+        updated_at: '',
+        prefs: { width: '1280', zoom: 100, mode: 'todo' },
+        projects: [],
+        tasks: [],
+        deleted_ids: []
+      };
+
+      let ui = {
+        mode: 'todo',
+        selectedProject: '',
+        includeCompleted: false,
+        todoSearch: '',
+        meetingSearch: '',
+        focusedMeetingKey: null,
+        collapsedMeetings: new Set(),
+        width: '1280',
+        zoom: 100,
+        recurFrequency: 'weekly',
+        recurWeekdays: [5],
+        editingProjectId: null,
+        pendingDeleteId: null,
+        pendingMerge: null,
+        mobileInputCollapsed: false
+      };
+
+      const canPickDir = typeof window.showDirectoryPicker === 'function';
+      const canPickFile = typeof window.showOpenFilePicker === 'function' && typeof window.showSaveFilePicker === 'function';
+      const hasDirectFSA = canPickDir || canPickFile;
+
+      let syncHandleRecord = null;
+      let pendingHandleRecord = null;
+      let activeFileHandle = null;
+      let lastKnownModified = 0;
+      let isDirty = false;
+      let isWritingFile = false;
+      let isCheckingExternal = false;
+      let isInitializing = true;
+      let externalPollTimer = null;
+      let writeQueue = Promise.resolve();
+
+      // Helpers
+      const $ = (sel) => document.querySelector(sel);
+
+      function uid(prefix = '') {
+        const raw = (globalThis.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+        return prefix ? `${prefix}-${raw}` : raw;
+      }
+
+      function formatLocalDate(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getTodayStr() {
+        return formatLocalDate(new Date());
+      }
+
+      function formatShortDate(dateStr) {
+        if (!dateStr) return '기한 없음';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        return `'${parts[0].slice(-2)}.${parts[1]}.${parts[2]}`;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>'"]/g, (ch) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          "'": '&#39;',
+          '"': '&quot;'
+        }[ch]));
+      }
+
+      function hashToneIndex(text, count) {
+        let h = 0;
+        const s = String(text || '');
+        for (let i = 0; i < s.length; i += 1) {
+          h = ((h << 5) - h) + s.charCodeAt(i);
+          h |= 0;
+        }
+        return Math.abs(h) % count;
+      }
+
+      function toast(message, isError = false) {
+        const stack = $('#toast-stack');
+        const el = document.createElement('div');
+        el.className = `toast-item${isError ? ' error' : ''}`;
+        el.innerHTML = `${svgIcon(isError ? 'alert' : 'check')}<span>${escapeHtml(message)}</span>`;
+        stack.appendChild(el);
+        setTimeout(() => {
+          el.remove();
+        }, 2500);
+      }
+
+      // Data Normalization & Persistence
+      function normalizeProject(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const name = String(raw.project_name || '').trim();
+        if (!name) return null;
+        const active = raw.is_active === false || raw.is_active === 'N' ? false : true;
+        return {
+          project_id: String(raw.project_id || uid('PRJ')),
+          project_name: name,
+          is_active: active
+        };
+      }
+
+      function normalizeTask(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const taskType = raw.task_type === 'meeting_fup' ? 'meeting_fup' : 'todo';
+        const status = raw.status === '완료' ? '완료' : '진행중';
+        const now = new Date().toISOString();
+        return {
+          task_id: String(raw.task_id || uid(taskType === 'meeting_fup' ? 'FUP' : 'TSK')),
+          task_type: taskType,
+          project_name: String(raw.project_name || '').trim(),
+          category: String(raw.category || '').trim(),
+          detail: String(raw.detail || '').trim(),
+          due_date: String(raw.due_date || '').trim(),
+          status,
+          department: String(raw.department || '').trim(),
+          meeting_name: String(raw.meeting_name || '').trim(),
+          meeting_date: String(raw.meeting_date || '').trim(),
+          created_at: String(raw.created_at || now),
+          updated_at: String(raw.updated_at || now),
+          completed_at: String(raw.completed_at || '')
+        };
+      }
+
+      function normalizeWidthValue(rawW) {
+        const w = String(rawW ?? '');
+        if (w === 'full' || w === '1800') return 'full';
+        if (w === '1560' || w === '1280') return w;
+        return null;
+      }
+
+      function normalizePrefs(raw) {
+        const base = { width: getDefaultWidthByViewport(), zoom: 100, mode: 'todo' };
+        if (!raw || typeof raw !== 'object') return base;
+        const w = normalizeWidthValue(raw.width);
+        if (w) base.width = w;
+        const z = Number(raw.zoom);
+        if (Number.isFinite(z) && z >= 80 && z <= 130) base.zoom = Math.round(z / 5) * 5;
+        if (raw.mode === 'todo' || raw.mode === 'meeting') base.mode = raw.mode;
+        return base;
+      }
+
+      function getDefaultWidthByViewport() {
+        if (window.innerWidth >= 1700) return 'full';
+        if (window.innerWidth >= 1440) return '1560';
+        return '1280';
+      }
+
+      function validateAndNormalizePayload(raw) {
+        if (!raw || typeof raw !== 'object' || !Array.isArray(raw.projects) || !Array.isArray(raw.tasks)) {
+          throw new Error('올바른 대시보드 JSON 형식이 아닙니다 (projects, tasks 배열 필요).');
+        }
+        const deletedSet = new Set(
+          Array.isArray(raw.deleted_ids)
+            ? raw.deleted_ids.map((id) => String(id || '').trim()).filter(Boolean)
+            : []
+        );
+        const projects = [];
+        const seenNames = new Set();
+        raw.projects.forEach((p) => {
+          const np = normalizeProject(p);
+          if (np && !seenNames.has(np.project_name)) {
+            seenNames.add(np.project_name);
+            projects.push(np);
+          }
+        });
+        const tasks = [];
+        const seenTaskIds = new Set();
+        raw.tasks.forEach((t) => {
+          const nt = normalizeTask(t);
+          if (nt && !deletedSet.has(nt.task_id) && !seenTaskIds.has(nt.task_id)) {
+            seenTaskIds.add(nt.task_id);
+            tasks.push(nt);
+          }
+        });
+        return {
+          version: 1,
+          updated_at: typeof raw.updated_at === 'string' ? raw.updated_at : '',
+          prefs: normalizePrefs(raw.prefs),
+          projects,
+          tasks,
+          deleted_ids: [...deletedSet]
+        };
+      }
+
+      function buildSyncPayload() {
+        return {
+          version: 1,
+          updated_at: state.updated_at || new Date().toISOString(),
+          prefs: {
+            width: ui.width,
+            zoom: ui.zoom,
+            mode: ui.mode
+          },
+          projects: state.projects,
+          tasks: state.tasks,
+          deleted_ids: [...new Set(state.deleted_ids || [])]
+        };
+      }
+
+      function hasAnyData(data = state) {
+        return (data.projects && data.projects.length > 0)
+          || (data.tasks && data.tasks.length > 0)
+          || (data.deleted_ids && data.deleted_ids.length > 0);
+      }
+
+      // IndexedDB Handle Persistence
+      function idbOpen() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbSaveHandle(record) {
+        try {
+          const db = await idbOpen();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(record, IDB_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        } catch (err) {
+          // ignore IDB errors under restricted origins
+        }
+      }
+
+      async function idbLoadHandle() {
+        try {
+          const db = await idbOpen();
+          const result = await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          return result;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function idbClearHandle() {
+        try {
+          const db = await idbOpen();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(IDB_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        } catch (err) {
+          // ignore
+        }
+      }
+
+      function getConnectedPathLabel() {
+        const rec = syncHandleRecord || pendingHandleRecord;
+        if (!rec) return '연결된 폴더/파일 없음';
+        return rec.kind === 'directory'
+          ? `${rec.name}/${SYNC_FILENAME}`
+          : (rec.name || SYNC_FILENAME);
+      }
+
+      function updateSyncBadge() {
+        const connectBtn = $('#btn-connect-file');
+        const pathEl = $('#popover-sync-path');
+        const disconnectBtn = $('#btn-disconnect-sync');
+
+        if (pathEl) pathEl.textContent = getConnectedPathLabel();
+        if (disconnectBtn) disconnectBtn.classList.toggle('hidden', !syncHandleRecord && !pendingHandleRecord);
+
+        if (!connectBtn) return;
+
+        if (activeFileHandle && syncHandleRecord) {
+          const labelName = syncHandleRecord.kind === 'directory'
+            ? `${syncHandleRecord.name}/${SYNC_FILENAME}`
+            : (syncHandleRecord.name || SYNC_FILENAME);
+          if (isDirty) {
+            connectBtn.className = 'hdr-btn sync-dirty';
+            connectBtn.title = `OneDrive JSON 동기화 중: ${labelName}`;
+            connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">동기화 중 (${escapeHtml(labelName)})</span>`;
+          } else {
+            connectBtn.className = 'hdr-btn sync-connected';
+            connectBtn.title = `자동 동기화 중: ${labelName} (클릭하여 경로 변경)`;
+            connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">연결됨 (${escapeHtml(labelName)})</span>`;
+          }
+        } else if (pendingHandleRecord) {
+          const labelName = pendingHandleRecord.name || SYNC_FILENAME;
+          connectBtn.className = 'hdr-btn sync-dirty';
+          connectBtn.title = `이전에 연결된 '${labelName}' 폴더/파일의 접근 권한을 1회 승인하세요`;
+          connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">권한 승인 (${escapeHtml(labelName)})</span>`;
+        } else {
+          const hasEdits = isDirty || hasAnyData();
+          connectBtn.className = hasEdits ? 'hdr-btn sync-disconnected' : 'hdr-btn sync-disconnected-clean';
+          connectBtn.title = '브라우저 localStorage에 임시 저장 중 (클릭하여 OneDrive 폴더/파일 연결)';
+          connectBtn.innerHTML = `<span class="status-dot"></span><span>파일 미연결 · 임시저장</span>`;
+        }
+      }
+
+      function saveToLocalStorage() {
+        try {
+          const payload = buildSyncPayload();
+          state.updated_at = payload.updated_at;
+          state.prefs = payload.prefs;
+          localStorage.setItem(LS_DATA_KEY, JSON.stringify(payload));
+        } catch (err) {
+          toast('브라우저 임시 저장에 실패했습니다.', true);
+        }
+      }
+
+      function queueFileWrite() {
+        if (!activeFileHandle) return;
+        writeQueue = writeQueue.then(async () => {
+          if (!activeFileHandle) return;
+          isWritingFile = true;
+          try {
+            const payload = buildSyncPayload();
+            const writable = await activeFileHandle.createWritable();
+            await writable.write(JSON.stringify(payload, null, 2));
+            await writable.close();
+            const updatedFile = await activeFileHandle.getFile();
+            lastKnownModified = updatedFile.lastModified || Date.now();
+            isDirty = false;
+            updateSyncBadge();
+          } catch (err) {
+            updateSyncBadge();
+            toast('OneDrive JSON 자동 저장에 실패했습니다. 연결 상태를 확인하세요.', true);
+          } finally {
+            isWritingFile = false;
+          }
+        });
+      }
+
+      function commitChange() {
+        state.updated_at = new Date().toISOString();
+        saveToLocalStorage();
+        isDirty = true;
+        updateSyncBadge();
+        queueFileWrite();
+        renderAll();
+      }
+
+      function loadFromLocalStorage() {
+        let loaded = null;
+        try {
+          const raw = localStorage.getItem(LS_DATA_KEY);
+          if (raw) {
+            loaded = validateAndNormalizePayload(JSON.parse(raw));
+          } else {
+            const legacyRaw = localStorage.getItem(LEGACY_DATA_KEY);
+            const legacyPrefRaw = localStorage.getItem(LEGACY_PREF_KEY);
+            if (legacyRaw || legacyPrefRaw) {
+              const legacyData = legacyRaw ? JSON.parse(legacyRaw) : { projects: [], tasks: [] };
+              const legacyPrefs = legacyPrefRaw ? JSON.parse(legacyPrefRaw) : {};
+              loaded = validateAndNormalizePayload({
+                version: 1,
+                updated_at: '',
+                prefs: legacyPrefs,
+                projects: Array.isArray(legacyData.projects) ? legacyData.projects : [],
+                tasks: Array.isArray(legacyData.tasks) ? legacyData.tasks : [],
+                deleted_ids: []
+              });
+            }
+          }
+        } catch (err) {
+          loaded = null;
+        }
+
+        if (loaded) {
+          state = loaded;
+          ui.width = loaded.prefs.width;
+          ui.zoom = loaded.prefs.zoom;
+          ui.mode = loaded.prefs.mode;
+        } else {
+          const defPrefs = normalizePrefs(null);
+          state = {
+            version: 1,
+            updated_at: '',
+            prefs: defPrefs,
+            projects: [],
+            tasks: [],
+            deleted_ids: []
+          };
+          ui.width = defPrefs.width;
+          ui.zoom = defPrefs.zoom;
+          ui.mode = defPrefs.mode;
+        }
+      }
+
+      function savePrefs() {
+        state.prefs = { width: ui.width, zoom: ui.zoom, mode: ui.mode };
+        if (isInitializing) return;
+        state.updated_at = new Date().toISOString();
+        saveToLocalStorage();
+        if (activeFileHandle) {
+          isDirty = true;
+          updateSyncBadge();
+          queueFileWrite();
+        }
+      }
+
+      window.addEventListener('beforeunload', (e) => {
+        if (isDirty) {
+          e.preventDefault();
+          e.returnValue = '로컬 파일에 동기화되지 않은 변경사항이 있습니다.';
+        }
+      });
+
+      // Header Controls: Mode, Width, Zoom
+      function applyMode(nextMode) {
+        ui.mode = nextMode;
+        savePrefs();
+        document.documentElement.classList.toggle('mode-meeting', nextMode === 'meeting');
+        document.body.classList.toggle('mode-meeting', nextMode === 'meeting');
+        $('#mode-btn-todo').classList.toggle('active', nextMode === 'todo');
+        $('#mode-btn-meeting').classList.toggle('active', nextMode === 'meeting');
+
+        $('#left-todo-panel').classList.toggle('hidden', nextMode !== 'todo');
+        $('#left-meeting-panel').classList.toggle('hidden', nextMode !== 'meeting');
+        $('#right-todo-view').classList.toggle('hidden', nextMode !== 'todo');
+        $('#right-meeting-view').classList.toggle('hidden', nextMode !== 'meeting');
+
+        updateMobileDrawerToggle();
+        renderAll();
+      }
+
+      function applyWidth(mode) {
+        const normalized = normalizeWidthValue(mode) || '1280';
+        ui.width = normalized;
+        document.body.classList.toggle('width-full', normalized === 'full');
+        if (normalized !== 'full') {
+          document.documentElement.style.setProperty('--app-width', `${normalized}px`);
+        }
+        document.querySelectorAll('.seg-btn[data-width]').forEach((btn) => {
+          btn.classList.toggle('active', String(btn.dataset.width) === normalized);
+        });
+        savePrefs();
+      }
+
+      function applyZoom(pct) {
+        const clamped = Math.max(80, Math.min(130, Math.round(Number(pct) / 5) * 5));
+        ui.zoom = clamped;
+        document.body.style.zoom = `${clamped}%`;
+        $('#zoom-reset-btn').textContent = `${clamped}%`;
+        savePrefs();
+      }
+
+      function applyPrefsFromState() {
+        const p = normalizePrefs(state.prefs);
+        const prevInit = isInitializing;
+        isInitializing = true;
+        applyWidth(p.width);
+        applyZoom(p.zoom);
+        applyMode(p.mode);
+        isInitializing = prevInit;
+      }
+
+      function updateMobileDrawerToggle() {
+        const btn = $('#mobile-input-toggle-btn');
+        const col = $('#left-col');
+        if (!btn || !col) return;
+        col.classList.toggle('mobile-collapsed', ui.mobileInputCollapsed);
+        btn.setAttribute('aria-expanded', String(!ui.mobileInputCollapsed));
+        const modeLabel = ui.mode === 'todo' ? '할 일 등록 패널' : '회의록 F/up 입력 패널';
+        const actionLabel = ui.mobileInputCollapsed ? '펼치기' : '접기';
+        btn.innerHTML = `<span>${modeLabel} ${actionLabel}</span>${svgIcon(ui.mobileInputCollapsed ? 'chevronDown' : 'chevronUp', 'icon-sm')}`;
+      }
+
+      // Suggestions & Project Selects
+      function syncFormProjectSelects() {
+        const activeProjects = state.projects.filter((p) => p.is_active !== false);
+        const formSelect = $('#form-project');
+        const prevVal = formSelect.value;
+
+        formSelect.innerHTML = '<option value="">프로젝트 선택...</option>' +
+          activeProjects.map((p) => `<option value="${escapeHtml(p.project_name)}">${escapeHtml(p.project_name)}</option>`).join('');
+
+        if (ui.selectedProject && activeProjects.some((p) => p.project_name === ui.selectedProject)) {
+          formSelect.value = ui.selectedProject;
+        } else if (prevVal && activeProjects.some((p) => p.project_name === prevVal)) {
+          formSelect.value = prevVal;
+        } else {
+          formSelect.value = '';
+        }
+
+        const catSet = new Set();
+        const mtgSet = new Set();
+        const deptSet = new Set();
+        state.tasks.forEach((t) => {
+          if (t.task_type === 'todo' && t.category) catSet.add(t.category);
+          if (t.task_type === 'meeting_fup') {
+            if (t.meeting_name) mtgSet.add(t.meeting_name);
+            if (t.department) deptSet.add(t.department);
+          }
+        });
+
+        $('#category-suggestions').innerHTML = [...catSet].sort().map((v) => `<option value="${escapeHtml(v)}"></option>`).join('');
+        $('#meeting-name-suggestions').innerHTML = [...mtgSet].sort().map((v) => `<option value="${escapeHtml(v)}"></option>`).join('');
+        $('#dept-suggestions').innerHTML = [...deptSet].sort().map((v) => `<option value="${escapeHtml(v)}"></option>`).join('');
+      }
+
+      function updateModeCounters() {
+        const todoActive = state.tasks.filter((t) => t.task_type === 'todo' && t.status !== '완료').length;
+        const fupActive = state.tasks.filter((t) => t.task_type === 'meeting_fup' && t.status !== '완료').length;
+        $('#mode-count-todo').textContent = String(todoActive);
+        $('#mode-count-meeting').textContent = String(fupActive);
+      }
+
+      // Recurring Logic
+      function setRecurringOpen(isOpen) {
+        $('#recurring-panel').classList.toggle('hidden', !isOpen);
+        $('#form-due-date-label').textContent = isOpen ? '반복 시작 기준일' : '마감 목표일';
+        $('#btn-submit-todo-text').textContent = isOpen ? '반복 일정 일괄 생성' : '할 일 등록';
+      }
+
+      function setRecurFrequency(freq) {
+        ui.recurFrequency = freq;
+        $('#btn-recur-weekly').classList.toggle('active', freq === 'weekly');
+        $('#btn-recur-monthly').classList.toggle('active', freq === 'monthly');
+        $('#weekly-options').classList.toggle('hidden', freq !== 'weekly');
+        $('#monthly-options').classList.toggle('hidden', freq !== 'monthly');
+      }
+
+      function renderWeekdayButtons() {
+        document.querySelectorAll('#weekday-grid .weekday-btn').forEach((btn) => {
+          const wd = Number(btn.dataset.wd);
+          btn.classList.toggle('active', ui.recurWeekdays.includes(wd));
+        });
+      }
+
+      function calculateRecurringDates(startDateStr, monthsDuration, skipHolidays) {
+        const [sy, sm, sd] = startDateStr.split('-').map(Number);
+        const start = new Date(sy, sm - 1, sd);
+        const end = new Date(sy, sm - 1, sd);
+        end.setMonth(end.getMonth() + monthsDuration);
+
+        const dates = [];
+        const isAllowed = (d) => {
+          if (!skipHolidays) return true;
+          const wd = d.getDay();
+          if (wd === 0 || wd === 6) return false;
+          return !KOREAN_HOLIDAYS.has(formatLocalDate(d));
+        };
+
+        if (ui.recurFrequency === 'weekly') {
+          const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+          while (cur <= end) {
+            if (ui.recurWeekdays.includes(cur.getDay()) && isAllowed(cur)) {
+              dates.push(formatLocalDate(cur));
+            }
+            cur.setDate(cur.getDate() + 1);
+          }
+        } else {
+          const monthMode = $('#monthly-mode').value;
+          let curMonth = new Date(start.getFullYear(), start.getMonth(), 1);
+          const endMonth = new Date(end.getFullYear(), end.getMonth(), 1);
+
+          while (curMonth <= endMonth) {
+            const y = curMonth.getFullYear();
+            const m = curMonth.getMonth();
+
+            if (monthMode === 'day') {
+              const dayNum = Math.max(1, Math.min(31, parseInt($('#monthly-day-num').value, 10) || 1));
+              const candidate = new Date(y, m, dayNum);
+              if (candidate.getMonth() === m && candidate >= start && candidate <= end && isAllowed(candidate)) {
+                dates.push(formatLocalDate(candidate));
+              }
+            } else {
+              const ord = $('#monthly-week-num').value;
+              const targetWd = parseInt($('#monthly-weekday').value, 10);
+              const matches = [];
+              const walker = new Date(y, m, 1);
+              while (walker.getMonth() === m) {
+                if (walker.getDay() === targetWd) matches.push(new Date(walker.getFullYear(), walker.getMonth(), walker.getDate()));
+                walker.setDate(walker.getDate() + 1);
+              }
+              const chosen = ord === 'last'
+                ? matches[matches.length - 1]
+                : matches[parseInt(ord, 10) - 1];
+              if (chosen && chosen >= start && chosen <= end && isAllowed(chosen)) {
+                dates.push(formatLocalDate(chosen));
+              }
+            }
+            curMonth.setMonth(curMonth.getMonth() + 1);
+          }
+        }
+
+        return [...new Set(dates)].sort();
+      }
+
+      // Todo Mode Rendering
+      function renderDdayBadge(dueDateStr) {
+        if (!dueDateStr) return '';
+        const todayStr = getTodayStr();
+        const dueMs = new Date(`${dueDateStr}T00:00:00`).getTime();
+        const todayMs = new Date(`${todayStr}T00:00:00`).getTime();
+        const diff = Math.round((dueMs - todayMs) / 86400000);
+        if (diff < 0) return `<span class="dday-badge overdue tabular">D+${Math.abs(diff)}</span>`;
+        if (diff === 0) return '<span class="dday-badge today tabular">오늘</span>';
+        if (diff === 1) return '<span class="dday-badge tomorrow tabular">D-1</span>';
+        return `<span class="dday-badge tabular">D-${diff}</span>`;
+      }
+
+      function renderTodoView() {
+        const activeProjects = state.projects.filter((p) => p.is_active !== false);
+        const hasProjects = activeProjects.length > 0;
+
+        $('#todo-empty-projects').classList.toggle('hidden', hasProjects);
+        $('#todo-workspace-card').classList.toggle('hidden', !hasProjects);
+        $('#todo-list-container').classList.toggle('hidden', !hasProjects);
+
+        if (!hasProjects) return;
+
+        if (ui.selectedProject && !activeProjects.some((p) => p.project_name === ui.selectedProject)) {
+          ui.selectedProject = '';
+        }
+
+        const pendingTodos = state.tasks.filter((t) => t.task_type === 'todo' && t.status !== '완료');
+        const countsByProject = {};
+        pendingTodos.forEach((t) => {
+          countsByProject[t.project_name] = (countsByProject[t.project_name] || 0) + 1;
+        });
+
+        const tabsBar = $('#project-tabs-bar');
+        const tabItems = [
+          `<button type="button" class="project-tab ${ui.selectedProject === '' ? 'active' : ''}" data-project-tab="">
+            <span>전체 임박순</span>
+            <span class="tab-count tabular">(${pendingTodos.length})</span>
+          </button>`
+        ];
+
+        activeProjects.forEach((p) => {
+          const cnt = countsByProject[p.project_name] || 0;
+          const isActive = ui.selectedProject === p.project_name;
+          tabItems.push(
+            `<button type="button" class="project-tab ${isActive ? 'active' : ''}" data-project-tab="${escapeHtml(p.project_name)}">
+              <span>${escapeHtml(p.project_name)}</span>
+              <span class="tab-count tabular">(${cnt})</span>
+            </button>`
+          );
+        });
+        tabsBar.innerHTML = tabItems.join('');
+
+        // Filter tasks
+        let list = state.tasks.filter((t) => t.task_type === 'todo');
+        if (!ui.includeCompleted) {
+          list = list.filter((t) => t.status !== '완료');
+        }
+        if (ui.selectedProject) {
+          list = list.filter((t) => t.project_name === ui.selectedProject);
+        }
+        const q = ui.todoSearch.trim().toLowerCase();
+        if (q) {
+          list = list.filter((t) =>
+            [t.project_name, t.category, t.detail, t.due_date].join(' ').toLowerCase().includes(q)
+          );
+        }
+
+        list.sort((a, b) => {
+          const da = a.due_date || '9999-12-31';
+          const db = b.due_date || '9999-12-31';
+          if (da !== db) return da.localeCompare(db);
+          const pc = (a.project_name || '').localeCompare(b.project_name || '');
+          if (pc !== 0) return pc;
+          return (a.category || '').localeCompare(b.category || '');
+        });
+
+        const listContainer = $('#todo-list-container');
+        if (!list.length) {
+          listContainer.innerHTML = `
+            <div class="empty-panel">
+              <div class="empty-icon-box">${svgIcon('check')}</div>
+              <p class="empty-title">표시할 할 일이 없습니다</p>
+              <p class="empty-desc">좌측 입력 패널에서 새 할 일을 등록하거나 검색어·완료 필터 조건을 조정해 보세요.</p>
+            </div>
+          `;
+          return;
+        }
+
+        // 2-level grouping: due_date -> project_name
+        const dateMap = new Map();
+        list.forEach((task) => {
+          const dKey = task.due_date || '';
+          if (!dateMap.has(dKey)) dateMap.set(dKey, new Map());
+          const pMap = dateMap.get(dKey);
+          const pKey = task.project_name || '미분류';
+          if (!pMap.has(pKey)) pMap.set(pKey, []);
+          pMap.get(pKey).push(task);
+        });
+
+        const showProjectRail = !ui.selectedProject;
+        let html = '<div class="todo-group-stack">';
+
+        dateMap.forEach((pMap, dateKey) => {
+          html += `
+            <article class="date-group-card">
+              <div class="date-rail">
+                <span class="date-str tabular">${escapeHtml(formatShortDate(dateKey))}</span>
+                ${renderDdayBadge(dateKey)}
+              </div>
+              <div class="project-groups-col${showProjectRail ? '' : ' no-project-rail'}">
+          `;
+
+          pMap.forEach((tasks, prjName) => {
+            const toneIdx = hashToneIndex(prjName, 6);
+            html += `<div class="project-subgroup">`;
+            if (showProjectRail) {
+              html += `
+                <div class="project-rail">
+                  <span class="project-pill pill-tone-${toneIdx}" title="${escapeHtml(prjName)}">${escapeHtml(prjName)}</span>
+                </div>
+              `;
+            }
+            html += '<div class="tasks-sublist">';
+
+            tasks.forEach((task) => {
+              const isDone = task.status === '완료';
+              html += `
+                <div class="todo-item-row">
+                  <div class="cat-col truncate" title="${escapeHtml(task.category || '기본')}">${escapeHtml(task.category || '기본')}</div>
+                  <label class="detail-check-wrap">
+                    <input type="checkbox" data-toggle-task="${escapeHtml(task.task_id)}" ${isDone ? 'checked' : ''} />
+                    <span class="detail-text ${isDone ? 'done' : ''}">${escapeHtml(task.detail)}</span>
+                  </label>
+                  <div class="row-actions">
+                    <button type="button" class="icon-btn" data-edit-task="${escapeHtml(task.task_id)}" title="수정">${svgIcon('edit', 'icon-sm')}</button>
+                    <button type="button" class="icon-btn danger" data-delete-task="${escapeHtml(task.task_id)}" title="삭제">${svgIcon('trash', 'icon-sm')}</button>
+                  </div>
+                </div>
+              `;
+            });
+
+            html += '</div></div>';
+          });
+
+          html += '</div></article>';
+        });
+
+        html += '</div>';
+        listContainer.innerHTML = html;
+      }
+
+      // Meeting F/up Mode Rendering
+      function getMeetingGroupKey(task) {
+        return `${task.meeting_name || '이름 없는 회의'}\u001f${task.meeting_date || ''}`;
+      }
+
+      function renderMeetingView() {
+        const container = $('#meeting-list-container');
+        const focusBanner = $('#meeting-focus-banner');
+
+        let items = state.tasks.filter((t) => t.task_type === 'meeting_fup');
+        const q = ui.meetingSearch.trim().toLowerCase();
+        if (q) {
+          items = items.filter((t) =>
+            [t.meeting_name, t.department, t.detail, t.meeting_date].join(' ').toLowerCase().includes(q)
+          );
+        }
+
+        const groups = new Map();
+        items.forEach((task) => {
+          const key = getMeetingGroupKey(task);
+          if (!groups.has(key)) {
+            groups.set(key, {
+              key,
+              meeting_name: task.meeting_name || '이름 없는 회의',
+              meeting_date: task.meeting_date || '',
+              departments: new Set(),
+              tasks: []
+            });
+          }
+          const grp = groups.get(key);
+          if (task.department) grp.departments.add(task.department);
+          grp.tasks.push(task);
+        });
+
+        let sortedKeys = [...groups.keys()].sort((ka, kb) => {
+          const ga = groups.get(ka);
+          const gb = groups.get(kb);
+          const da = ga.meeting_date || '0000-00-00';
+          const db = gb.meeting_date || '0000-00-00';
+          if (da !== db) return db.localeCompare(da);
+          return ga.meeting_name.localeCompare(gb.meeting_name);
+        });
+
+        const totalMeetings = sortedKeys.length;
+        const totalPendingFups = items.filter((t) => t.status !== '완료').length;
+        $('#meeting-summary-label').textContent = `회의 ${totalMeetings}건 · 미완료 ${totalPendingFups}건`;
+
+        if (ui.focusedMeetingKey && groups.has(ui.focusedMeetingKey)) {
+          const focused = groups.get(ui.focusedMeetingKey);
+          focusBanner.classList.remove('hidden');
+          $('#meeting-focus-title').textContent = `확장 보기 · ${focused.meeting_name} (${formatShortDate(focused.meeting_date)})`;
+          sortedKeys = [ui.focusedMeetingKey];
+        } else {
+          if (ui.focusedMeetingKey && !groups.has(ui.focusedMeetingKey)) {
+            ui.focusedMeetingKey = null;
+          }
+          focusBanner.classList.add('hidden');
+        }
+
+        if (!sortedKeys.length) {
+          container.innerHTML = `
+            <div class="empty-panel">
+              <div class="empty-icon-box">${svgIcon('clipboard')}</div>
+              <p class="empty-title">등록된 회의록 F/up이 없습니다</p>
+              <p class="empty-desc">좌측 입력 패널에서 회의명, 일자, 주관부서를 지정하고 Enter 키로 F/up 항목을 연속 등록하세요.</p>
+            </div>
+          `;
+          return;
+        }
+
+        let html = '<div class="meeting-cards-stack">';
+        sortedKeys.forEach((key) => {
+          const grp = groups.get(key);
+          const isFocused = ui.focusedMeetingKey === key;
+          const isCollapsed = !isFocused && ui.collapsedMeetings.has(key);
+          const doneCount = grp.tasks.filter((t) => t.status === '완료').length;
+          const totalCount = grp.tasks.length;
+          const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+          const deptList = [...grp.departments];
+          const primaryDept = deptList[0] || '주관부서 미지정';
+          const deptTone = hashToneIndex(primaryDept, 6);
+          const deptDisplay = deptList.length > 1 ? `${primaryDept} 외 ${deptList.length - 1}` : primaryDept;
+
+          html += `
+            <article class="meeting-card ${isCollapsed ? 'collapsed' : ''}" data-meeting-key="${escapeHtml(key)}">
+              <header class="meeting-card-header">
+                <div class="meeting-head-left">
+                  <span class="meeting-date-badge tabular">${escapeHtml(formatShortDate(grp.meeting_date))}</span>
+                  <button type="button" class="meeting-title-btn" data-collapse-meeting="${escapeHtml(key)}" title="클릭하여 접기/펼치기">
+                    ${escapeHtml(grp.meeting_name)}
+                  </button>
+                  <span class="dept-badge pill-tone-${deptTone}">${escapeHtml(deptDisplay)}</span>
+                </div>
+
+                <div class="meeting-head-right">
+                  <span class="progress-pill tabular ${pct === 100 ? 'all-done' : ''}">${doneCount}/${totalCount} (${pct}%)</span>
+                  <button type="button" class="btn-ghost" data-collapse-meeting="${escapeHtml(key)}">
+                    ${svgIcon(isCollapsed ? 'chevronDown' : 'chevronUp', 'icon-sm')}
+                    <span>${isCollapsed ? '펼치기' : '접기'}</span>
+                  </button>
+                  ${!isFocused ? `
+                    <button type="button" class="btn-ghost" data-focus-meeting="${escapeHtml(key)}">
+                      ${svgIcon('expand', 'icon-sm')}
+                      <span>확장 보기</span>
+                    </button>
+                  ` : ''}
+                  <button type="button" class="btn-ghost" data-select-meeting="${escapeHtml(key)}" data-select-dept="${escapeHtml(primaryDept)}">
+                    <span>← 이 회의 선택</span>
+                  </button>
+                </div>
+              </header>
+
+              <div class="meeting-body">
+          `;
+
+          grp.tasks.forEach((task, idx) => {
+            const isDone = task.status === '완료';
+            html += `
+              <div class="fup-item-row">
+                <label class="detail-check-wrap">
+                  <input type="checkbox" data-toggle-task="${escapeHtml(task.task_id)}" ${isDone ? 'checked' : ''} />
+                  <span class="detail-text ${isDone ? 'done' : ''}">${escapeHtml(task.detail)}</span>
+                </label>
+                <div class="fup-controls">
+                  <button type="button" class="icon-btn" data-move-fup="${escapeHtml(task.task_id)}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="위로 이동">${svgIcon('chevronUp', 'icon-sm')}</button>
+                  <button type="button" class="icon-btn" data-move-fup="${escapeHtml(task.task_id)}" data-dir="1" ${idx === grp.tasks.length - 1 ? 'disabled' : ''} title="아래로 이동">${svgIcon('chevronDown', 'icon-sm')}</button>
+                  <span class="fup-divider"></span>
+                  <span class="row-actions">
+                    <button type="button" class="icon-btn" data-edit-task="${escapeHtml(task.task_id)}" title="수정">${svgIcon('edit', 'icon-sm')}</button>
+                    <button type="button" class="icon-btn danger" data-delete-task="${escapeHtml(task.task_id)}" title="삭제">${svgIcon('trash', 'icon-sm')}</button>
+                  </span>
+                </div>
+              </div>
+            `;
+          });
+
+          html += `
+              </div>
+              <footer class="meeting-footer">
+                <input type="text" class="input-ctrl" data-inline-fup-input="${escapeHtml(key)}" data-inline-dept="${escapeHtml(primaryDept)}" placeholder="이 회의에 F/up 바로 1줄 추가 후 Enter..." />
+                <button type="button" class="btn-primary" data-inline-fup-btn="${escapeHtml(key)}">즉시 등록</button>
+              </footer>
+            </article>
+          `;
+        });
+
+        html += '</div>';
+        container.innerHTML = html;
+      }
+
+      function renderAll() {
+        syncFormProjectSelects();
+        updateModeCounters();
+        if (ui.mode === 'todo') renderTodoView();
+        else renderMeetingView();
+      }
+
+      // CRUD Operations
+      function createTodoOrRepeats(e) {
+        e.preventDefault();
+        const project = $('#form-project').value;
+        const category = $('#form-category').value.trim();
+        const detail = $('#form-detail').value.trim();
+        const dueDate = $('#form-due-date').value;
+        const isRecurring = $('#form-is-recurring').checked;
+
+        if (!project) { toast('프로젝트를 선택하세요.', true); $('#form-project').focus(); return; }
+        if (!category) { toast('업무 항목을 입력하세요.', true); $('#form-category').focus(); return; }
+        if (!detail) { toast('상세 할 일을 입력하세요.', true); $('#form-detail').focus(); return; }
+        if (!dueDate) { toast('날짜를 선택하세요.', true); $('#form-due-date').focus(); return; }
+
+        const now = new Date().toISOString();
+
+        if (isRecurring) {
+          const months = parseInt($('#recur-duration').value, 10) || 3;
+          const skipHolidays = $('#recur-skip-holidays').checked;
+          const dates = calculateRecurringDates(dueDate, months, skipHolidays);
+
+          if (!dates.length) {
+            toast('선택한 조건으로 생성 가능한 반복 일정이 없습니다.', true);
+            return;
+          }
+
+          dates.forEach((d) => {
+            state.tasks.push({
+              task_id: uid('TSK'),
+              task_type: 'todo',
+              project_name: project,
+              category,
+              detail,
+              due_date: d,
+              status: '진행중',
+              department: '',
+              meeting_name: '',
+              meeting_date: '',
+              created_at: now,
+              updated_at: now,
+              completed_at: ''
+            });
+          });
+
+          $('#form-detail').value = '';
+          commitChange();
+          toast(`${dates.length}건의 반복 일정이 일괄 등록되었습니다.`);
+        } else {
+          state.tasks.push({
+            task_id: uid('TSK'),
+            task_type: 'todo',
+            project_name: project,
+            category,
+            detail,
+            due_date: dueDate,
+            status: '진행중',
+            department: '',
+            meeting_name: '',
+            meeting_date: '',
+            created_at: now,
+            updated_at: now,
+            completed_at: ''
+          });
+
+          $('#form-detail').value = '';
+          $('#form-detail').focus();
+          commitChange();
+          toast('할 일이 등록되었습니다.');
+        }
+      }
+
+      function addMeetingFupFromLeft() {
+        const meetingName = $('#fup-meeting-name').value.trim();
+        const meetingDate = $('#fup-meeting-date').value;
+        const department = $('#fup-dept').value.trim() || '주관부서 미지정';
+        const detail = $('#fup-action-input').value.trim();
+
+        if (!meetingName) { toast('회의명을 입력하세요.', true); $('#fup-meeting-name').focus(); return; }
+        if (!meetingDate) { toast('회의 일자를 선택하세요.', true); $('#fup-meeting-date').focus(); return; }
+        if (!detail) { toast('F/up 할 일을 입력하세요.', true); $('#fup-action-input').focus(); return; }
+
+        const now = new Date().toISOString();
+        state.tasks.push({
+          task_id: uid('FUP'),
+          task_type: 'meeting_fup',
+          project_name: '',
+          category: '',
+          detail,
+          due_date: '',
+          status: '진행중',
+          department,
+          meeting_name: meetingName,
+          meeting_date: meetingDate,
+          created_at: now,
+          updated_at: now,
+          completed_at: ''
+        });
+
+        $('#fup-action-input').value = '';
+        commitChange();
+        $('#fup-action-input').focus();
+        toast('회의 F/up이 등록되었습니다.');
+      }
+
+      function addMeetingFupInline(inputEl) {
+        if (!inputEl) return;
+        const detail = inputEl.value.trim();
+        if (!detail) {
+          toast('F/up 내용을 입력하세요.', true);
+          inputEl.focus();
+          return;
+        }
+
+        const key = inputEl.dataset.inlineFupInput;
+        const [meetingName, meetingDate] = key.split('\u001f');
+        const department = inputEl.dataset.inlineDept || '주관부서 미지정';
+        const now = new Date().toISOString();
+
+        state.tasks.push({
+          task_id: uid('FUP'),
+          task_type: 'meeting_fup',
+          project_name: '',
+          category: '',
+          detail,
+          due_date: '',
+          status: '진행중',
+          department,
+          meeting_name: meetingName,
+          meeting_date: meetingDate,
+          created_at: now,
+          updated_at: now,
+          completed_at: ''
+        });
+
+        commitChange();
+        toast('회의 F/up 항목이 등록되었습니다.');
+
+        const refreshed = [...document.querySelectorAll('[data-inline-fup-input]')].find(
+          (el) => el.dataset.inlineFupInput === key
+        );
+        if (refreshed) refreshed.focus();
+      }
+
+      function toggleTaskStatus(taskId, isChecked) {
+        const task = state.tasks.find((t) => t.task_id === taskId);
+        if (!task) return;
+        const now = new Date().toISOString();
+        task.status = isChecked ? '완료' : '진행중';
+        task.completed_at = isChecked ? now : '';
+        task.updated_at = now;
+        commitChange();
+        toast(isChecked ? '완료 처리되었습니다.' : '진행중으로 변경되었습니다.');
+      }
+
+      function moveMeetingTask(taskId, delta) {
+        const task = state.tasks.find((t) => t.task_id === taskId);
+        if (!task) return;
+        const key = getMeetingGroupKey(task);
+        const sameGroup = state.tasks.filter(
+          (t) => t.task_type === 'meeting_fup' && getMeetingGroupKey(t) === key
+        );
+        const idx = sameGroup.findIndex((t) => t.task_id === taskId);
+        const targetIdx = idx + delta;
+        if (idx < 0 || targetIdx < 0 || targetIdx >= sameGroup.length) return;
+
+        const targetTask = sameGroup[targetIdx];
+        const g1 = state.tasks.findIndex((t) => t.task_id === task.task_id);
+        const g2 = state.tasks.findIndex((t) => t.task_id === targetTask.task_id);
+        if (g1 < 0 || g2 < 0) return;
+
+        const tmp = state.tasks[g1];
+        state.tasks[g1] = state.tasks[g2];
+        state.tasks[g2] = tmp;
+
+        const now = new Date().toISOString();
+        state.tasks[g1].updated_at = now;
+        state.tasks[g2].updated_at = now;
+        commitChange();
+      }
+
+      // Modals
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+        if (id === 'project-modal') ui.editingProjectId = null;
+        if (id === 'delete-modal') ui.pendingDeleteId = null;
+        if (id === 'merge-modal') ui.pendingMerge = null;
+      }
+
+      // Project Management Modal
+      function renderProjectManageList() {
+        const listEl = $('#project-manage-list');
+        if (!state.projects.length) {
+          listEl.innerHTML = '<div style="padding:20px;text-align:center;font-size:12px;color:var(--muted);">등록된 프로젝트가 없습니다.</div>';
+          return;
+        }
+
+        const countMap = {};
+        state.tasks.filter((t) => t.task_type === 'todo').forEach((t) => {
+          countMap[t.project_name] = (countMap[t.project_name] || 0) + 1;
+        });
+
+        listEl.innerHTML = state.projects.map((p) => {
+          if (ui.editingProjectId === p.project_id) {
+            return `
+              <div class="project-manage-item" data-project-id="${escapeHtml(p.project_id)}">
+                <input type="text" class="mini-input" style="flex:1;" data-inline-project-input="${escapeHtml(p.project_id)}" value="${escapeHtml(p.project_name)}" />
+                <button type="button" class="btn-primary" style="height:30px;padding:0 10px;font-size:11.5px;" data-save-project="${escapeHtml(p.project_id)}">저장</button>
+                <button type="button" class="btn-ghost" data-cancel-project>취소</button>
+              </div>
+            `;
+          }
+          const cnt = countMap[p.project_name] || 0;
+          return `
+            <div class="project-manage-item" data-project-id="${escapeHtml(p.project_id)}">
+              <span class="project-manage-name truncate">${escapeHtml(p.project_name)}</span>
+              <span class="project-manage-count tabular">할 일 ${cnt}건</span>
+              <button type="button" class="btn-ghost" data-edit-project="${escapeHtml(p.project_id)}">수정</button>
+            </div>
+          `;
+        }).join('');
+
+        if (ui.editingProjectId) {
+          const inp = document.querySelector(`[data-inline-project-input="${CSS.escape(ui.editingProjectId)}"]`);
+          if (inp) {
+            inp.focus();
+            inp.select();
+          }
+        }
+      }
+
+      function addNewProject() {
+        const inp = $('#new-project-input');
+        const name = inp.value.trim();
+        if (!name) { toast('프로젝트명을 입력하세요.', true); inp.focus(); return; }
+        if (state.projects.some((p) => p.project_name === name)) {
+          toast('이미 동일한 프로젝트명이 있습니다.', true);
+          inp.focus();
+          return;
+        }
+        state.projects.push({
+          project_id: uid('PRJ'),
+          project_name: name,
+          is_active: true
+        });
+        inp.value = '';
+        commitChange();
+        renderProjectManageList();
+        toast(`'${name}' 프로젝트가 등록되었습니다.`);
+      }
+
+      function saveEditedProject(projectId) {
+        const prj = state.projects.find((p) => p.project_id === projectId);
+        const inp = document.querySelector(`[data-inline-project-input="${CSS.escape(projectId)}"]`);
+        if (!prj || !inp) return;
+
+        const newName = inp.value.trim();
+        if (!newName) { toast('프로젝트명을 입력하세요.', true); inp.focus(); return; }
+        if (newName === prj.project_name) {
+          ui.editingProjectId = null;
+          renderProjectManageList();
+          return;
+        }
+        if (state.projects.some((p) => p.project_id !== projectId && p.project_name === newName)) {
+          toast('이미 동일한 프로젝트명이 존재합니다.', true);
+          inp.focus();
+          return;
+        }
+
+        const oldName = prj.project_name;
+        const now = new Date().toISOString();
+        prj.project_name = newName;
+
+        let updatedCount = 0;
+        state.tasks.forEach((t) => {
+          if (t.project_name === oldName) {
+            t.project_name = newName;
+            t.updated_at = now;
+            updatedCount += 1;
+          }
+        });
+
+        if (ui.selectedProject === oldName) {
+          ui.selectedProject = newName;
+        }
+
+        ui.editingProjectId = null;
+        commitChange();
+        renderProjectManageList();
+        toast(updatedCount ? `프로젝트명과 연결된 할 일 ${updatedCount}건이 변경되었습니다.` : '프로젝트명이 변경되었습니다.');
+      }
+
+      // Edit Task Modal
+      function openEditTaskModal(taskId) {
+        const task = state.tasks.find((t) => t.task_id === taskId);
+        if (!task) return;
+
+        const isFup = task.task_type === 'meeting_fup';
+        $('#edit-task-id').value = task.task_id;
+        $('#edit-task-type').value = task.task_type;
+        $('#edit-modal-title').textContent = isFup ? '회의 F/up 수정' : '할 일 수정';
+
+        $('#edit-todo-fields').classList.toggle('hidden', isFup);
+        $('#edit-meeting-fields').classList.toggle('hidden', !isFup);
+
+        if (isFup) {
+          $('#edit-meeting-name').value = task.meeting_name || '';
+          $('#edit-meeting-date').value = task.meeting_date || '';
+          $('#edit-dept').value = task.department || '';
+          $('#edit-meeting-detail').value = task.detail || '';
+        } else {
+          const activeProjects = state.projects.filter((p) => p.is_active !== false);
+          const options = activeProjects.map((p) => p.project_name);
+          if (task.project_name && !options.includes(task.project_name)) {
+            options.unshift(task.project_name);
+          }
+          $('#edit-project').innerHTML = options.map(
+            (name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`
+          ).join('');
+          $('#edit-project').value = task.project_name || '';
+          $('#edit-category').value = task.category || '';
+          $('#edit-todo-detail').value = task.detail || '';
+          $('#edit-due-date').value = task.due_date || '';
+        }
+
+        openModal('edit-modal');
+      }
+
+      function saveEditedTask(e) {
+        e.preventDefault();
+        const taskId = $('#edit-task-id').value;
+        const taskType = $('#edit-task-type').value;
+        const task = state.tasks.find((t) => t.task_id === taskId);
+        if (!task) return;
+
+        const now = new Date().toISOString();
+        if (taskType === 'meeting_fup') {
+          const mName = $('#edit-meeting-name').value.trim();
+          const mDate = $('#edit-meeting-date').value;
+          const dept = $('#edit-dept').value.trim() || '주관부서 미지정';
+          const detail = $('#edit-meeting-detail').value.trim();
+          if (!mName || !mDate || !detail) {
+            toast('회의명, 회의 일자, F/up 내용을 모두 입력하세요.', true);
+            return;
+          }
+          task.meeting_name = mName;
+          task.meeting_date = mDate;
+          task.department = dept;
+          task.detail = detail;
+        } else {
+          const prj = $('#edit-project').value;
+          const cat = $('#edit-category').value.trim();
+          const detail = $('#edit-todo-detail').value.trim();
+          const due = $('#edit-due-date').value;
+          if (!prj || !cat || !detail || !due) {
+            toast('프로젝트, 업무 항목, 상세 내용, 마감일을 모두 입력하세요.', true);
+            return;
+          }
+          task.project_name = prj;
+          task.category = cat;
+          task.detail = detail;
+          task.due_date = due;
+        }
+
+        task.updated_at = now;
+        closeModal('edit-modal');
+        commitChange();
+        toast('항목이 수정되었습니다.');
+      }
+
+      // Delete Confirmation Modal
+      function openDeleteConfirmModal(taskId) {
+        const task = state.tasks.find((t) => t.task_id === taskId);
+        if (!task) return;
+        ui.pendingDeleteId = taskId;
+        $('#delete-modal-preview').textContent = task.detail || '(내용 없음)';
+        openModal('delete-modal');
+      }
+
+      function confirmDeleteTask() {
+        if (!ui.pendingDeleteId) return;
+        const id = ui.pendingDeleteId;
+        if (!Array.isArray(state.deleted_ids)) state.deleted_ids = [];
+        if (!state.deleted_ids.includes(id)) state.deleted_ids.push(id);
+        state.tasks = state.tasks.filter((t) => t.task_id !== id);
+        closeModal('delete-modal');
+        commitChange();
+        toast('항목이 삭제되었습니다.');
+      }
+
+      // Unified OneDrive Sync & Tombstone Merge
+      function mergeDatasets(remoteData, localData) {
+        const deletedSet = new Set([
+          ...(remoteData.deleted_ids || []),
+          ...(localData.deleted_ids || [])
+        ]);
+
+        const projectMap = new Map();
+        const nameToCanonical = new Map();
+        const absorbProject = (p) => {
+          const byId = projectMap.get(p.project_id);
+          if (byId) {
+            projectMap.set(p.project_id, p);
+            nameToCanonical.set(p.project_name, p.project_name);
+            return;
+          }
+          if (!nameToCanonical.has(p.project_name)) {
+            projectMap.set(p.project_id, p);
+            nameToCanonical.set(p.project_name, p.project_name);
+          }
+        };
+        (remoteData.projects || []).forEach(absorbProject);
+        (localData.projects || []).forEach(absorbProject);
+
+        const remoteNewer = (remoteData.updated_at || '') >= (localData.updated_at || '');
+        const primaryTasks = remoteNewer ? (remoteData.tasks || []) : (localData.tasks || []);
+        const secondaryTasks = remoteNewer ? (localData.tasks || []) : (remoteData.tasks || []);
+
+        const byId = new Map();
+        primaryTasks.forEach((t) => {
+          if (!deletedSet.has(t.task_id)) byId.set(t.task_id, t);
+        });
+        secondaryTasks.forEach((t) => {
+          if (deletedSet.has(t.task_id)) return;
+          const prev = byId.get(t.task_id);
+          if (!prev) {
+            byId.set(t.task_id, t);
+          } else if ((t.updated_at || '') > (prev.updated_at || '')) {
+            byId.set(t.task_id, t);
+          }
+        });
+
+        const maxUpdated = [remoteData.updated_at || '', localData.updated_at || '']
+          .sort()
+          .pop() || new Date().toISOString();
+
+        return {
+          version: 1,
+          updated_at: maxUpdated,
+          prefs: remoteNewer
+            ? normalizePrefs(remoteData.prefs || localData.prefs)
+            : normalizePrefs(localData.prefs || remoteData.prefs),
+          projects: [...projectMap.values()],
+          tasks: [...byId.values()],
+          deleted_ids: [...deletedSet]
+        };
+      }
+
+      async function resolveSyncFileHandle(record, createIfMissing) {
+        if (record.kind === 'directory') {
+          return record.handle.getFileHandle(SYNC_FILENAME, { create: createIfMissing });
+        }
+        return record.handle;
+      }
+
+      async function activateConnectedRecord(record, isInitialAttach = false) {
+        const fHandle = await resolveSyncFileHandle(record, true);
+        const file = await fHandle.getFile();
+        const text = await file.text();
+
+        if (text.trim()) {
+          const parsed = validateAndNormalizePayload(JSON.parse(text));
+          if (hasAnyData(state) && !isInitialAttach) {
+            presentMergeOrLoad(parsed, record, fHandle);
+            return;
+          }
+          syncHandleRecord = record;
+          pendingHandleRecord = null;
+          activeFileHandle = fHandle;
+          lastKnownModified = file.lastModified || 0;
+          await idbSaveHandle(record);
+
+          if (hasAnyData(state) && isInitialAttach) {
+            state = mergeDatasets(parsed, state);
+            saveToLocalStorage();
+            applyPrefsFromState();
+            isDirty = true;
+            updateSyncBadge();
+            renderAll();
+            queueFileWrite();
+            toast('OneDrive 동기화 파일과 로컬 임시 데이터를 자동 병합했습니다.');
+            startExternalSyncWatcher();
+            return;
+          }
+          state = parsed;
+          saveToLocalStorage();
+          applyPrefsFromState();
+          isDirty = false;
+          updateSyncBadge();
+          renderAll();
+          toast(`${getConnectedPathLabel()} 파일을 자동으로 불러왔습니다.`);
+        } else {
+          // Empty/new sync file: bind handle and push current state immediately
+          syncHandleRecord = record;
+          pendingHandleRecord = null;
+          activeFileHandle = fHandle;
+          lastKnownModified = file.lastModified || 0;
+          await idbSaveHandle(record);
+          isDirty = true;
+          updateSyncBadge();
+          queueFileWrite();
+          await writeQueue;
+          toast(`${getConnectedPathLabel()} 파일이 생성되어 자동 동기화를 시작합니다.`);
+        }
+        startExternalSyncWatcher();
+      }
+
+      async function checkExternalFileUpdate() {
+        if (!activeFileHandle || isWritingFile || isCheckingExternal) return;
+        isCheckingExternal = true;
+        try {
+          const file = await activeFileHandle.getFile();
+          if (!file || !file.lastModified || file.lastModified <= lastKnownModified || file.size === 0) return;
+
+          const text = await file.text();
+          if (!text.trim()) return;
+          const remote = validateAndNormalizePayload(JSON.parse(text));
+          const merged = mergeDatasets(remote, buildSyncPayload());
+
+          lastKnownModified = file.lastModified;
+          const snapshot = (obj) => JSON.stringify({
+            projects: obj.projects,
+            tasks: obj.tasks,
+            deleted_ids: [...(obj.deleted_ids || [])].sort(),
+            prefs: obj.prefs
+          });
+
+          const mergedSnap = snapshot(merged);
+          const localSnap = snapshot(buildSyncPayload());
+          const remoteSnap = snapshot(remote);
+
+          if (mergedSnap !== localSnap) {
+            const prefsChanged = JSON.stringify(merged.prefs) !== JSON.stringify(buildSyncPayload().prefs);
+            state = merged;
+            saveToLocalStorage();
+            if (prefsChanged) applyPrefsFromState();
+            else renderAll();
+            if (mergedSnap !== remoteSnap) {
+              queueFileWrite();
+            }
+            toast('OneDrive 파일의 최신 변경사항을 자동 병합했습니다.');
+          }
+        } catch (err) {
+          // ignore transient file lock during OneDrive sync
+        } finally {
+          isCheckingExternal = false;
+        }
+      }
+
+      function startExternalSyncWatcher() {
+        if (externalPollTimer) clearInterval(externalPollTimer);
+        if (!activeFileHandle) return;
+        externalPollTimer = setInterval(checkExternalFileUpdate, 10000);
+      }
+
+      function disconnectSyncHandle() {
+        if (externalPollTimer) {
+          clearInterval(externalPollTimer);
+          externalPollTimer = null;
+        }
+        syncHandleRecord = null;
+        pendingHandleRecord = null;
+        activeFileHandle = null;
+        lastKnownModified = 0;
+        idbClearHandle();
+        updateSyncBadge();
+        closeHeaderPopovers();
+        toast('로컬 폴더/파일 연결이 해제되었습니다.');
+      }
+
+      function presentMergeOrLoad(incomingData, incomingRecord, resolvedFileHandle) {
+        if (!hasAnyData(state)) {
+          state = incomingData;
+          if (incomingRecord && resolvedFileHandle) {
+            syncHandleRecord = incomingRecord;
+            pendingHandleRecord = null;
+            activeFileHandle = resolvedFileHandle;
+            idbSaveHandle(incomingRecord);
+            startExternalSyncWatcher();
+          }
+          saveToLocalStorage();
+          applyPrefsFromState();
+          isDirty = false;
+          updateSyncBadge();
+          renderAll();
+          toast(incomingRecord ? 'OneDrive 저장 파일을 연결하고 데이터를 불러왔습니다.' : 'JSON 파일을 불러왔습니다.');
+          return;
+        }
+
+        ui.pendingMerge = { data: incomingData, record: incomingRecord, fileHandle: resolvedFileHandle };
+        $('#merge-modal-summary').textContent =
+          `현재 화면(프로젝트 ${state.projects.length}개 · 항목 ${state.tasks.length}건)과 불러온 파일(프로젝트 ${incomingData.projects.length}개 · 항목 ${incomingData.tasks.length}건)을 어떻게 처리할까요?`;
+        openModal('merge-modal');
+      }
+
+      async function pickSyncDirectory() {
+        closeModal('connect-choice-modal');
+        if (!canPickDir) {
+          toast('현재 브라우저에서는 폴더 직접 연결이 지원되지 않습니다. 파일 연결 또는 불러오기를 이용해 주세요.', true);
+          return;
+        }
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          const perm = await dirHandle.requestPermission({ mode: 'readwrite' });
+          if (perm !== 'granted') {
+            toast('폴더 읽기/쓰기 권한이 필요합니다.', true);
+            return;
+          }
+          const rec = { kind: 'directory', handle: dirHandle, name: dirHandle.name };
+          await activateConnectedRecord(rec, false);
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            toast(err.message || '폴더 연결에 실패했습니다.', true);
+          }
+        }
+      }
+
+      async function pickNewSaveFile() {
+        closeModal('connect-choice-modal');
+        if (!window.showSaveFilePicker) {
+          toast('현재 브라우저 환경에서는 파일 직접 연결이 제한됩니다. [JSON 백업]을 이용해 주세요.', true);
+          return;
+        }
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: SYNC_FILENAME,
+            types: [{ description: 'JSON 파일', accept: { 'application/json': ['.json'] } }]
+          });
+          const rec = { kind: 'file', handle, name: handle.name };
+          syncHandleRecord = rec;
+          pendingHandleRecord = null;
+          activeFileHandle = handle;
+          await idbSaveHandle(rec);
+          saveToLocalStorage();
+          isDirty = true;
+          updateSyncBadge();
+          queueFileWrite();
+          await writeQueue;
+          startExternalSyncWatcher();
+          toast('새 work_todo_sync.json 파일이 연결되어 자동 동기화됩니다.');
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            toast('저장 파일 연결에 실패했습니다.', true);
+          }
+        }
+      }
+
+      async function pickExistingSaveFile() {
+        closeModal('connect-choice-modal');
+        if (!window.showOpenFilePicker) {
+          toast('현재 브라우저 환경에서는 파일 직접 연결이 제한됩니다. [불러오기]를 이용해 주세요.', true);
+          return;
+        }
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{ description: 'JSON 파일', accept: { 'application/json': ['.json'] } }]
+          });
+          const perm = await handle.requestPermission({ mode: 'readwrite' });
+          if (perm !== 'granted') {
+            toast('파일 읽기/쓰기 권한이 필요합니다.', true);
+            return;
+          }
+          const rec = { kind: 'file', handle, name: handle.name };
+          await activateConnectedRecord(rec, false);
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            toast(err.message || '기존 저장 파일을 읽을 수 없습니다.', true);
+          }
+        }
+      }
+
+      async function approvePendingHandle() {
+        if (!pendingHandleRecord) return;
+        try {
+          const perm = await pendingHandleRecord.handle.requestPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            await activateConnectedRecord(pendingHandleRecord, true);
+          } else {
+            toast('권한이 승인되지 않았습니다.', true);
+          }
+        } catch (err) {
+          toast('저장소 권한 승인에 실패했습니다. 경로를 다시 연결해 주세요.', true);
+          pendingHandleRecord = null;
+          await idbClearHandle();
+          updateSyncBadge();
+        }
+      }
+
+      function backupJsonDownload(customMessage = 'work_todo_sync.json 백업 파일이 다운로드되었습니다.') {
+        const blob = new Blob([JSON.stringify(buildSyncPayload(), null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = SYNC_FILENAME;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast(customMessage);
+      }
+
+      async function pushToOneDriveShare() {
+        const payloadText = JSON.stringify(buildSyncPayload(), null, 2);
+        const file = new File([payloadText], SYNC_FILENAME, { type: 'application/json' });
+        try {
+          if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+            await navigator.share({
+              files: [file],
+              title: '업무 To-Do 동기화',
+              text: 'OneDrive 동기화 폴더에 work_todo_sync.json 파일을 저장해 주세요.'
+            });
+            isDirty = false;
+            updateSyncBadge();
+            toast('OneDrive 공유가 완료되었습니다.');
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        backupJsonDownload('work_todo_sync.json이 다운로드되었습니다. OneDrive 앱의 동기화 폴더에 업로드해 주세요.');
+        isDirty = false;
+        updateSyncBadge();
+      }
+
+      function handleImportFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = validateAndNormalizePayload(JSON.parse(String(reader.result || '{}')));
+            presentMergeOrLoad(parsed, null, null);
+          } catch (err) {
+            toast(err.message || 'JSON 파일을 읽는 중 오류가 발생했습니다.', true);
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      // Static Icons & Event Binding
+      function closeHeaderPopovers() {
+        $('#backup-dropdown-menu').classList.remove('open');
+        $('#btn-backup-menu').setAttribute('aria-expanded', 'false');
+        $('#display-popover').classList.remove('open');
+        $('#btn-display-menu').setAttribute('aria-expanded', 'false');
+      }
+
+      function mountStaticIcons() {
+        $('#brand-mark').innerHTML = svgIcon('check', 'icon-lg');
+        $('#zoom-out-btn').innerHTML = svgIcon('minus', 'icon-sm');
+        $('#zoom-in-btn').innerHTML = svgIcon('plus', 'icon-sm');
+        $('#btn-project-manage').innerHTML = `${svgIcon('settings', 'icon-sm')}<span>프로젝트 관리</span>`;
+        $('#btn-connect-file').innerHTML = `<span class="status-dot"></span><span>파일 미연결 · 임시저장</span>`;
+        $('#btn-mobile-pull').innerHTML = `${svgIcon('upload', 'icon-sm')}<span>OneDrive에서 불러오기</span>`;
+        $('#btn-mobile-push').innerHTML = `${svgIcon('share', 'icon-sm')}<span>OneDrive로 보내기</span>`;
+        $('#btn-backup-menu').innerHTML = `${svgIcon('save', 'icon-sm')}<span>백업 / 복원</span>${svgIcon('chevronDown', 'icon-sm')}`;
+        $('#btn-backup-share').innerHTML = `${svgIcon('share', 'icon-sm')}<span>OneDrive로 보내기 (공유)</span>`;
+        $('#btn-backup-json').innerHTML = `${svgIcon('download', 'icon-sm')}<span>JSON 백업 다운로드</span>`;
+        $('#btn-import-json').innerHTML = `${svgIcon('upload', 'icon-sm')}<span>JSON 불러오기</span>`;
+        $('#btn-display-menu').innerHTML = `${svgIcon('sliders', 'icon-sm')}<span>화면/저장 설정</span>`;
+        $('#btn-back-all-meetings').innerHTML = `${svgIcon('arrowLeft', 'icon-sm')}<span>전체 회의 목록 보기</span>`;
+        $('#delete-modal-icon').innerHTML = svgIcon('alert');
+
+        if (!hasDirectFSA) {
+          document.body.classList.add('mobile-sync-mode');
+          $('#empty-connect-file').textContent = 'OneDrive에서 불러오기';
+        }
+
+        document.querySelectorAll('[data-icon]').forEach((el) => {
+          el.innerHTML = svgIcon(el.dataset.icon);
+        });
+        document.querySelectorAll('.modal-header [data-close-modal]').forEach((btn) => {
+          btn.innerHTML = svgIcon('close');
+        });
+      }
+
+      function bindEvents() {
+        // Header controls
+        $('#mode-btn-todo').addEventListener('click', () => applyMode('todo'));
+        $('#mode-btn-meeting').addEventListener('click', () => applyMode('meeting'));
+
+        $('#btn-backup-menu').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const menu = $('#backup-dropdown-menu');
+          const willOpen = !menu.classList.contains('open');
+          closeHeaderPopovers();
+          menu.classList.toggle('open', willOpen);
+          $('#btn-backup-menu').setAttribute('aria-expanded', String(willOpen));
+        });
+
+        $('#btn-display-menu').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const pop = $('#display-popover');
+          const willOpen = !pop.classList.contains('open');
+          closeHeaderPopovers();
+          pop.classList.toggle('open', willOpen);
+          $('#btn-display-menu').setAttribute('aria-expanded', String(willOpen));
+        });
+
+        $('#display-popover').addEventListener('click', (e) => e.stopPropagation());
+        document.addEventListener('click', () => closeHeaderPopovers());
+
+        document.querySelectorAll('.seg-btn[data-width]').forEach((btn) => {
+          btn.addEventListener('click', () => applyWidth(btn.dataset.width));
+        });
+
+        $('#zoom-out-btn').addEventListener('click', () => applyZoom(ui.zoom - 5));
+        $('#zoom-in-btn').addEventListener('click', () => applyZoom(ui.zoom + 5));
+        $('#zoom-reset-btn').addEventListener('click', () => applyZoom(100));
+
+        $('#btn-connect-file').addEventListener('click', () => {
+          if (pendingHandleRecord) {
+            approvePendingHandle();
+            return;
+          }
+          openModal('connect-choice-modal');
+        });
+        $('#empty-connect-file').addEventListener('click', () => {
+          if (!hasDirectFSA) {
+            $('#file-import-input').click();
+          } else if (pendingHandleRecord) {
+            approvePendingHandle();
+          } else {
+            openModal('connect-choice-modal');
+          }
+        });
+        $('#btn-change-sync-path').addEventListener('click', () => {
+          closeHeaderPopovers();
+          if (!hasDirectFSA) {
+            $('#file-import-input').click();
+          } else {
+            openModal('connect-choice-modal');
+          }
+        });
+        $('#btn-disconnect-sync').addEventListener('click', disconnectSyncHandle);
+
+        $('#btn-choice-open-folder').addEventListener('click', pickSyncDirectory);
+        $('#btn-choice-open-existing').addEventListener('click', pickExistingSaveFile);
+        $('#btn-choice-create-new').addEventListener('click', pickNewSaveFile);
+
+        $('#btn-mobile-pull').addEventListener('click', () => $('#file-import-input').click());
+        $('#btn-mobile-push').addEventListener('click', pushToOneDriveShare);
+        $('#btn-backup-share').addEventListener('click', () => {
+          closeHeaderPopovers();
+          pushToOneDriveShare();
+        });
+        $('#btn-backup-json').addEventListener('click', () => {
+          closeHeaderPopovers();
+          backupJsonDownload();
+        });
+        $('#btn-import-json').addEventListener('click', () => {
+          closeHeaderPopovers();
+          $('#file-import-input').click();
+        });
+
+        $('#mobile-input-toggle-btn').addEventListener('click', () => {
+          ui.mobileInputCollapsed = !ui.mobileInputCollapsed;
+          updateMobileDrawerToggle();
+        });
+
+        window.addEventListener('focus', () => checkExternalFileUpdate());
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) checkExternalFileUpdate();
+        });
+        $('#file-import-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleImportFile(file);
+          e.target.value = '';
+        });
+
+        $('#btn-project-manage').addEventListener('click', () => {
+          ui.editingProjectId = null;
+          renderProjectManageList();
+          openModal('project-modal');
+          setTimeout(() => $('#new-project-input').focus(), 40);
+        });
+        $('#empty-open-projects').addEventListener('click', () => $('#btn-project-manage').click());
+
+        // Left Todo form
+        $('#todo-form').addEventListener('submit', createTodoOrRepeats);
+        $('#form-detail').addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            $('#todo-form').requestSubmit();
+          }
+        });
+        $('#form-is-recurring').addEventListener('change', (e) => setRecurringOpen(e.target.checked));
+        $('#btn-recur-weekly').addEventListener('click', () => setRecurFrequency('weekly'));
+        $('#btn-recur-monthly').addEventListener('click', () => setRecurFrequency('monthly'));
+        $('#monthly-mode').addEventListener('change', (e) => {
+          const isDay = e.target.value === 'day';
+          $('#monthly-weekday-picker').classList.toggle('hidden', isDay);
+          $('#monthly-day-picker').classList.toggle('hidden', !isDay);
+        });
+        $('#weekday-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.weekday-btn');
+          if (!btn) return;
+          const wd = Number(btn.dataset.wd);
+          const idx = ui.recurWeekdays.indexOf(wd);
+          if (idx !== -1) {
+            if (ui.recurWeekdays.length <= 1) {
+              toast('반복 요일은 최소 1개 이상 선택해야 합니다.', true);
+              return;
+            }
+            ui.recurWeekdays.splice(idx, 1);
+          } else {
+            ui.recurWeekdays.push(wd);
+          }
+          renderWeekdayButtons();
+        });
+
+        // Left Meeting F/up continuous form
+        $('#btn-add-fup').addEventListener('click', addMeetingFupFromLeft);
+        $('#fup-action-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            addMeetingFupFromLeft();
+          }
+        });
+
+        // Right Todo controls (delegated, persistent search input)
+        $('#project-tabs-bar').addEventListener('click', (e) => {
+          const tab = e.target.closest('[data-project-tab]');
+          if (!tab) return;
+          ui.selectedProject = tab.dataset.projectTab;
+          renderTodoView();
+          syncFormProjectSelects();
+        });
+
+        $('#todo-search-input').addEventListener('input', (e) => {
+          ui.todoSearch = e.target.value;
+          renderTodoView();
+        });
+
+        const toggleCompleted = () => {
+          ui.includeCompleted = !ui.includeCompleted;
+          const wrap = $('#completed-toggle-wrap');
+          wrap.classList.toggle('on', ui.includeCompleted);
+          wrap.setAttribute('aria-checked', String(ui.includeCompleted));
+          renderTodoView();
+        };
+        $('#completed-toggle-wrap').addEventListener('click', toggleCompleted);
+        $('#completed-toggle-wrap').addEventListener('keydown', (e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            toggleCompleted();
+          }
+        });
+
+        // Right Meeting controls
+        $('#meeting-search-input').addEventListener('input', (e) => {
+          ui.meetingSearch = e.target.value;
+          renderMeetingView();
+        });
+        $('#btn-back-all-meetings').addEventListener('click', () => {
+          ui.focusedMeetingKey = null;
+          renderMeetingView();
+        });
+
+        // Delegated actions for Todo & Meeting lists
+        document.querySelector('.right-col').addEventListener('change', (e) => {
+          const chk = e.target.closest('[data-toggle-task]');
+          if (chk) toggleTaskStatus(chk.dataset.toggleTask, chk.checked);
+        });
+
+        document.querySelector('.right-col').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-task]');
+          if (editBtn) { openEditTaskModal(editBtn.dataset.editTask); return; }
+
+          const delBtn = e.target.closest('[data-delete-task]');
+          if (delBtn) { openDeleteConfirmModal(delBtn.dataset.deleteTask); return; }
+
+          const collapseBtn = e.target.closest('[data-collapse-meeting]');
+          if (collapseBtn) {
+            const key = collapseBtn.dataset.collapseMeeting;
+            if (ui.collapsedMeetings.has(key)) ui.collapsedMeetings.delete(key);
+            else ui.collapsedMeetings.add(key);
+            renderMeetingView();
+            return;
+          }
+
+          const focusBtn = e.target.closest('[data-focus-meeting]');
+          if (focusBtn) {
+            ui.focusedMeetingKey = focusBtn.dataset.focusMeeting;
+            renderMeetingView();
+            return;
+          }
+
+          const selectBtn = e.target.closest('[data-select-meeting]');
+          if (selectBtn) {
+            const [mName, mDate] = selectBtn.dataset.selectMeeting.split('\u001f');
+            const dept = selectBtn.dataset.selectDept || '';
+            $('#fup-meeting-name').value = mName;
+            if (mDate) $('#fup-meeting-date').value = mDate;
+            if (dept && dept !== '주관부서 미지정') $('#fup-dept').value = dept;
+            $('#fup-action-input').focus();
+            toast(`'${mName}' 회의가 좌측 입력창에 선택되었습니다.`);
+            return;
+          }
+
+          const moveBtn = e.target.closest('[data-move-fup]');
+          if (moveBtn && !moveBtn.disabled) {
+            moveMeetingTask(moveBtn.dataset.moveFup, Number(moveBtn.dataset.dir));
+            return;
+          }
+
+          const inlineBtn = e.target.closest('[data-inline-fup-btn]');
+          if (inlineBtn) {
+            const key = inlineBtn.dataset.inlineFupBtn;
+            const inp = document.querySelector(`[data-inline-fup-input="${CSS.escape(key)}"]`);
+            addMeetingFupInline(inp);
+          }
+        });
+
+        document.querySelector('.right-col').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            const inp = e.target.closest('[data-inline-fup-input]');
+            if (inp) {
+              e.preventDefault();
+              addMeetingFupInline(inp);
+            }
+          }
+        });
+
+        // Project Modal Events
+        $('#btn-add-project').addEventListener('click', addNewProject);
+        $('#new-project-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            addNewProject();
+          }
+        });
+        $('#project-manage-list').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-project]');
+          if (editBtn) {
+            ui.editingProjectId = editBtn.dataset.editProject;
+            renderProjectManageList();
+            return;
+          }
+          const saveBtn = e.target.closest('[data-save-project]');
+          if (saveBtn) {
+            saveEditedProject(saveBtn.dataset.saveProject);
+            return;
+          }
+          if (e.target.closest('[data-cancel-project]')) {
+            ui.editingProjectId = null;
+            renderProjectManageList();
+          }
+        });
+        $('#project-manage-list').addEventListener('keydown', (e) => {
+          const inp = e.target.closest('[data-inline-project-input]');
+          if (!inp) return;
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            saveEditedProject(inp.dataset.inlineProjectInput);
+          } else if (e.key === 'Escape') {
+            ui.editingProjectId = null;
+            renderProjectManageList();
+          }
+        });
+
+        // Edit / Delete / Merge Modal Events
+        $('#edit-task-form').addEventListener('submit', saveEditedTask);
+        $('#btn-confirm-delete').addEventListener('click', confirmDeleteTask);
+
+        $('#btn-merge-combine').addEventListener('click', () => {
+          if (!ui.pendingMerge) return;
+          const { data, record, fileHandle: fHandle } = ui.pendingMerge;
+          state = mergeDatasets(data, buildSyncPayload());
+          if (record && fHandle) {
+            syncHandleRecord = record;
+            pendingHandleRecord = null;
+            activeFileHandle = fHandle;
+            idbSaveHandle(record);
+            startExternalSyncWatcher();
+          }
+          closeModal('merge-modal');
+          saveToLocalStorage();
+          applyPrefsFromState();
+          isDirty = Boolean(activeFileHandle);
+          updateSyncBadge();
+          renderAll();
+          if (activeFileHandle) queueFileWrite();
+          toast('중복 및 삭제 이력을 반영해 데이터를 병합했습니다.');
+        });
+
+        $('#btn-merge-overwrite').addEventListener('click', async () => {
+          if (!ui.pendingMerge) return;
+          const { data, record, fileHandle: fHandle } = ui.pendingMerge;
+          state = data;
+          if (record && fHandle) {
+            syncHandleRecord = record;
+            pendingHandleRecord = null;
+            activeFileHandle = fHandle;
+            try {
+              const f = await fHandle.getFile();
+              lastKnownModified = f.lastModified || Date.now();
+            } catch (err) {
+              lastKnownModified = Date.now();
+            }
+            idbSaveHandle(record);
+            startExternalSyncWatcher();
+          }
+          closeModal('merge-modal');
+          saveToLocalStorage();
+          applyPrefsFromState();
+          isDirty = false;
+          updateSyncBadge();
+          renderAll();
+          toast('불러온 파일 데이터로 덮어썼습니다.');
+        });
+
+        // Modal close buttons, backdrop clicks, Escape key
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) closeModal(backdrop.id);
+          });
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeHeaderPopovers();
+            document.querySelectorAll('.modal-backdrop.open').forEach((m) => closeModal(m.id));
+          }
+        });
+      }
+
+      async function restoreSavedSyncHandle() {
+        if (!hasDirectFSA) return;
+        const saved = await idbLoadHandle();
+        if (!saved || !saved.handle || typeof saved.handle.queryPermission !== 'function') {
+          if (!hasAnyData(state)) {
+            openModal('connect-choice-modal');
+          }
+          return;
+        }
+        try {
+          const perm = await saved.handle.queryPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            await activateConnectedRecord(saved, true);
+          } else if (perm === 'prompt') {
+            pendingHandleRecord = saved;
+            updateSyncBadge();
+            toast(`'${saved.name}' 연결이 복원되었습니다. 상단 [권한 승인] 버튼을 1회 클릭하세요.`);
+          } else {
+            await idbClearHandle();
+            updateSyncBadge();
+          }
+        } catch (err) {
+          await idbClearHandle();
+          updateSyncBadge();
+        }
+      }
+
+      // Initialize
+      async function init() {
+        loadFromLocalStorage();
+        mountStaticIcons();
+        bindEvents();
+
+        const todayStr = getTodayStr();
+        $('#form-due-date').value = todayStr;
+        $('#fup-meeting-date').value = todayStr;
+
+        applyWidth(ui.width);
+        applyZoom(ui.zoom);
+        renderWeekdayButtons();
+        updateSyncBadge();
+        applyMode(ui.mode);
+        isInitializing = false;
+
+        await restoreSavedSyncHandle();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
