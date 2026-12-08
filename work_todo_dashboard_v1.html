@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E293B" />
   <title>업무 To-Do &amp; 회의 F/up 대시보드</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Roboto+Condensed:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -1659,59 +1663,60 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .sync-meta-pill {
-      display: inline-flex;
-      align-items: center;
-      height: 26px;
-      padding: 0 8px;
-      border-radius: 7px;
-      background: var(--surface-subtle);
+    .modal-dialog.modal-lg { width: min(600px, 100%); }
+
+    .settings-section {
       border: 1px solid var(--border);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .hdr-btn.btn-locked {
+      border-radius: 10px;
+      padding: 13px 14px;
       background: var(--surface-subtle);
-      border-color: var(--border);
-      color: var(--muted);
-      opacity: 0.78;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .hdr-btn.btn-locked:hover {
-      background: var(--surface-hover);
-      color: var(--text);
-    }
-
-    .unsent-badge {
-      display: inline-flex;
+    .settings-section-head {
+      display: flex;
       align-items: center;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
-      font-size: 10.5px;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-section-title {
+      font-size: 13px;
       font-weight: 700;
-      margin-left: 2px;
+      color: var(--text-strong);
+      margin: 0;
     }
 
-    @keyframes pull-pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(30, 41, 59, 0.35); border-color: var(--accent); }
-      50% { box-shadow: 0 0 0 5px rgba(30, 41, 59, 0.14); border-color: var(--accent); }
+    .settings-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
     }
 
-    .btn-pull-highlight {
-      animation: pull-pulse 0.6s ease-in-out 3;
-      background: var(--accent-soft) !important;
-      color: var(--text-strong) !important;
-      font-weight: 700 !important;
+    .settings-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
     }
 
-    .mobile-only-sync { display: none; }
-    body.mobile-sync-mode #btn-connect-file { display: none; }
-    body.mobile-sync-mode .mobile-only-sync { display: inline-flex; }
+    .sheet-link {
+      color: var(--info);
+      text-decoration: underline;
+      font-weight: 600;
+    }
 
     .mobile-drawer-toggle {
       display: none;
@@ -1777,24 +1782,12 @@
       </div>
 
       <div class="header-controls">
-        <span id="sync-meta-info" class="sync-meta-pill tabular" title="마지막 동기화 기기 · 시각 · 버전">초기 · v1</span>
         <button type="button" id="btn-project-manage" class="hdr-btn"></button>
-        <button type="button" id="btn-connect-file" class="hdr-btn"></button>
-        <button type="button" id="btn-mobile-pull" class="hdr-btn mobile-only-sync"></button>
-        <button type="button" id="btn-mobile-push" class="hdr-btn hdr-btn-accent mobile-only-sync"></button>
+        <button type="button" id="btn-db-status" class="hdr-btn sync-disconnected"></button>
 
         <div class="dropdown-wrap">
-          <button type="button" id="btn-backup-menu" class="hdr-btn" aria-haspopup="true" aria-expanded="false"></button>
-          <div id="backup-dropdown-menu" class="dropdown-menu" role="menu">
-            <button type="button" id="btn-backup-share" class="dropdown-item" role="menuitem"></button>
-            <button type="button" id="btn-backup-json" class="dropdown-item" role="menuitem"></button>
-            <button type="button" id="btn-import-json" class="dropdown-item" role="menuitem"></button>
-          </div>
-        </div>
-
-        <div class="dropdown-wrap">
-          <button type="button" id="btn-display-menu" class="hdr-btn" aria-haspopup="true" aria-expanded="false" title="화면 및 저장 설정"></button>
-          <div id="display-popover" class="popover-menu" role="dialog" aria-label="화면 및 저장 설정">
+          <button type="button" id="btn-display-menu" class="hdr-btn" aria-haspopup="true" aria-expanded="false" title="화면 설정"></button>
+          <div id="display-popover" class="popover-menu" role="dialog" aria-label="화면 설정">
             <div class="popover-section">
               <span class="popover-label">화면 폭</span>
               <div class="seg-group" style="width:100%;justify-content:space-between;">
@@ -1811,14 +1804,6 @@
                   <button type="button" id="zoom-reset-btn" class="zoom-readout tabular" title="100%로 초기화">100%</button>
                   <button type="button" id="zoom-in-btn" class="zoom-step-btn" title="확대 (+5%)"></button>
                 </div>
-              </div>
-            </div>
-            <div id="popover-sync-section" class="popover-section">
-              <span class="popover-label">OneDrive 동기화 경로</span>
-              <div id="popover-sync-path" class="truncate" style="font-size:11.5px;color:var(--text);">연결된 폴더/파일 없음</div>
-              <div style="display:flex;gap:6px;">
-                <button type="button" id="btn-change-sync-path" class="btn-secondary" style="flex:1;height:28px;font-size:11.5px;">연결 폴더/파일 경로 변경</button>
-                <button type="button" id="btn-disconnect-sync" class="btn-ghost hidden" style="height:28px;font-size:11.5px;">해제</button>
               </div>
             </div>
           </div>
@@ -2011,10 +1996,10 @@
           <div id="todo-empty-projects" class="empty-panel hidden">
             <div class="empty-icon-box" data-icon="folder"></div>
             <p class="empty-title">등록된 프로젝트가 없습니다</p>
-            <p class="empty-desc">상단의 [프로젝트 관리]에서 첫 프로젝트를 등록하거나, 기존 [저장 파일 연결 / 불러오기]로 데이터를 복원하세요.</p>
+            <p class="empty-desc">상단의 [프로젝트 관리]에서 첫 프로젝트를 등록하거나, DB 연결 설정에서 구글 시트 또는 로컬 백업을 복원하세요.</p>
             <div class="empty-actions">
               <button type="button" id="empty-open-projects" class="btn-primary">프로젝트 관리</button>
-              <button type="button" id="empty-connect-file" class="btn-secondary">OneDrive 폴더/파일 연결</button>
+              <button type="button" id="empty-open-settings" class="btn-secondary">DB 연결 / 백업 복원</button>
             </div>
           </div>
 
@@ -2061,7 +2046,7 @@
     </div>
   </main>
 
-  <input id="file-import-input" type="file" accept=".txt,.json,text/plain,application/json" class="hidden" />
+  <input id="file-import-input" type="file" accept=".json,.txt,application/json,text/plain" class="hidden" />
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <!-- Project Management Modal -->
@@ -2155,7 +2140,7 @@
         <div class="confirm-row">
           <div class="confirm-icon-circle" id="delete-modal-icon"></div>
           <div>
-            <div style="font-weight:700;color:var(--text-strong);margin-bottom:4px;">이 항목을 삭제하시겠습니까?</div>
+            <div id="delete-modal-question" style="font-weight:700;color:var(--text-strong);margin-bottom:4px;">이 항목을 삭제하시겠습니까?</div>
             <div id="delete-modal-preview" style="font-size:12px;color:var(--muted);line-height:1.45;word-break:break-word;"></div>
           </div>
         </div>
@@ -2167,43 +2152,105 @@
     </div>
   </div>
 
-  <!-- File Connect / Reconnect Choice Modal -->
-  <div id="connect-choice-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="connect-choice-title">
-    <div class="modal-dialog modal-sm">
+  <!-- Unified Cloud DB & Security Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-dialog modal-lg">
       <div class="modal-header">
-        <h3 id="connect-choice-title" class="modal-title">OneDrive 동기화 폴더 / 파일 연결</h3>
-        <button type="button" class="icon-btn" data-close-modal="connect-choice-modal" title="닫기"></button>
+        <h3 id="settings-modal-title" class="modal-title">DB 연결 및 보안 설정</h3>
+        <button type="button" class="icon-btn" data-close-modal="settings-modal" title="닫기"></button>
       </div>
       <div class="modal-body">
-        <div style="font-size:12.5px;color:var(--muted);line-height:1.55;">
-          OneDrive 동기화 폴더를 1회 연결하면 내부의 <strong style="color:var(--text-strong);">work_todo_sync.txt</strong>를 단일 원천으로 자동 읽기/쓰기 및 양방향 병합을 수행합니다.
-        </div>
-        <div class="choice-card-list">
-          <button type="button" id="btn-choice-open-folder" class="choice-card-btn">
-            <span data-icon="folder" style="margin-top:2px;"></span>
-            <div>
-              <div class="choice-card-title">OneDrive 동기화 폴더 연결 (권장)</div>
-              <div class="choice-card-desc">폴더 내 work_todo_sync.txt를 자동으로 읽거나 생성하고, 연결 정보를 브라우저에 영구 저장합니다.</div>
+        <!-- 1. Google Sheets DB Connection -->
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <h4 class="settings-section-title">1. 구글 시트 DB 연결 설정</h4>
+            <span id="settings-version-pill" class="sync-meta-pill tabular">v0</span>
+          </div>
+
+          <div class="settings-status-bar">
+            <div id="settings-conn-summary" class="truncate" style="flex:1;min-width:180px;">연결된 DB 시트 없음</div>
+            <div id="settings-sync-time" class="tabular">최종 동기화: 없음</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cfg-gas-url">GAS 웹앱 URL</label>
+            <input id="cfg-gas-url" type="url" class="input-ctrl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field-group">
+              <label class="field-label" for="cfg-token">접속 토큰</label>
+              <input id="cfg-token" type="password" class="input-ctrl" autocomplete="off" placeholder="GAS 접속 토큰 입력" />
             </div>
-          </button>
-          <button type="button" id="btn-choice-open-existing" class="choice-card-btn">
-            <span data-icon="link" style="margin-top:2px;"></span>
-            <div>
-              <div class="choice-card-title">기존 work_todo_sync.txt 파일 직접 연결</div>
-              <div class="choice-card-desc">폴더 선택이 제한된 경우 기존 동기화 파일(.txt/.json)을 직접 선택해 연결합니다.</div>
+            <div class="field-group">
+              <label class="field-label" for="cfg-passphrase">마스터 암호 (AES-256-GCM)</label>
+              <input id="cfg-passphrase" type="password" class="input-ctrl" autocomplete="off" placeholder="데이터 암/복호화 암호 입력" />
             </div>
-          </button>
-          <button type="button" id="btn-choice-create-new" class="choice-card-btn">
-            <span data-icon="save" style="margin-top:2px;"></span>
-            <div>
-              <div class="choice-card-title">새 work_todo_sync.txt 파일 만들기</div>
-              <div class="choice-card-desc">원하는 위치에 새 동기화 파일을 생성해 현재 데이터를 즉시 동기화합니다.</div>
-            </div>
-          </button>
-        </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="cfg-sheet-input">대상 시트 ID 또는 URL <span class="field-sub" style="font-weight:400;">(비워두면 work_todo_DB 자동 연결)</span></label>
+            <input id="cfg-sheet-input" type="text" class="input-ctrl" autocomplete="off" placeholder="비워두거나 Google Sheets ID / 전체 URL 입력" />
+          </div>
+
+          <label class="check-label">
+            <input type="checkbox" id="cfg-remember-pass" checked />
+            <span>이 기기에 마스터 암호 저장 (해제 시 탭 닫으면 자동 잠금 · 공용 PC용)</span>
+          </label>
+
+          <div class="settings-btn-row">
+            <button type="button" id="btn-cfg-test-save" class="btn-primary" style="height:34px;font-size:12px;">연결 테스트 및 저장</button>
+            <button type="button" id="btn-cfg-new-sheet" class="btn-secondary" style="height:34px;">새 DB 시트 생성 및 전환</button>
+            <button type="button" id="btn-cfg-reset" class="btn-ghost" style="height:34px;margin-left:auto;color:var(--danger);">연결 정보 초기화</button>
+          </div>
+        </section>
+
+        <!-- 2. Google Sheets Sync -->
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <h4 class="settings-section-title">2. 구글 시트 동기화</h4>
+            <span class="field-sub">종단간 암호화 전송</span>
+          </div>
+          <div class="settings-btn-row">
+            <button type="button" id="btn-cloud-save" class="btn-primary" style="height:34px;font-size:12px;">저장</button>
+            <button type="button" id="btn-cloud-load" class="btn-secondary" style="height:34px;">불러오기</button>
+            <span class="field-sub" style="margin-left:4px;">할 일 변경 시 0.8초 후 자동 저장됩니다.</span>
+          </div>
+        </section>
+
+        <!-- 3. Local File Backup Management -->
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <h4 class="settings-section-title">3. 파일 백업 관리</h4>
+            <span class="field-sub">암호화 .json 스냅샷 / 구버전 호환</span>
+          </div>
+          <div class="settings-btn-row">
+            <button type="button" id="btn-local-backup" class="btn-secondary" style="height:34px;">로컬 백업</button>
+            <button type="button" id="btn-local-restore" class="btn-secondary" style="height:34px;">로컬 복원</button>
+            <span class="field-sub" style="margin-left:4px;">기존 비암호화 .json / .txt 파일 복원도 지원합니다.</span>
+          </div>
+        </section>
+
+        <!-- 4. Security Data Purge -->
+        <section class="settings-section">
+          <div class="settings-section-head">
+            <h4 class="settings-section-title">4. 데이터 정리 (보안 관리)</h4>
+            <span id="purge-count-label" class="sync-meta-pill tabular">대상 0건</span>
+          </div>
+          <div class="settings-btn-row">
+            <select id="purge-scope" class="mini-select" style="height:34px;flex:1;min-width:160px;">
+              <option value="all">전체 완료 항목</option>
+              <option value="7">완료 후 7일 경과</option>
+              <option value="30">완료 후 30일 경과</option>
+              <option value="90">완료 후 90일 경과</option>
+            </select>
+            <button type="button" id="btn-purge-completed" class="btn-danger" style="height:34px;">완료 항목 일괄 삭제</button>
+          </div>
+          <div class="field-sub">선택한 완료 항목을 작업 목록과 삭제 이력(deleted_ids)에서 완전히 영구 제거하고 즉시 구글 시트에 반영합니다.</div>
+        </section>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-secondary" data-close-modal="connect-choice-modal">나중에 연결</button>
+        <button type="button" class="btn-secondary" data-close-modal="settings-modal">닫기</button>
       </div>
     </div>
   </div>
@@ -2212,42 +2259,19 @@
   <div id="merge-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="merge-modal-title">
     <div class="modal-dialog modal-sm">
       <div class="modal-header">
-        <h3 id="merge-modal-title" class="modal-title">데이터 복원 방식 선택</h3>
+        <h3 id="merge-modal-title" class="modal-title">로컬 백업 복원 방식 선택</h3>
         <button type="button" class="icon-btn" data-close-modal="merge-modal" title="닫기"></button>
       </div>
       <div class="modal-body">
         <div id="merge-modal-summary" style="font-size:12.5px;color:var(--text);line-height:1.5;"></div>
         <div style="font-size:12px;color:var(--muted);line-height:1.45;">
-          병합(Merge)을 선택하면 고유 ID 기준으로 중복을 제거하여 두 데이터를 안전하게 합칩니다.
+          병합(Merge)을 선택하면 고유 ID와 삭제 이력 기준으로 중복을 제거하여 합칩니다.
         </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-secondary" data-close-modal="merge-modal">취소</button>
-        <button type="button" id="btn-merge-overwrite" class="btn-danger">기존 파일로 덮어쓰기</button>
+        <button type="button" id="btn-merge-overwrite" class="btn-danger">백업으로 덮어쓰기</button>
         <button type="button" id="btn-merge-combine" class="btn-primary">병합 (Merge)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Stale Version Warning Modal -->
-  <div id="stale-version-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stale-modal-title">
-    <div class="modal-dialog modal-sm">
-      <div class="modal-header">
-        <h3 id="stale-modal-title" class="modal-title">이전 버전 파일 경고</h3>
-        <button type="button" class="icon-btn" data-close-modal="stale-version-modal" title="닫기"></button>
-      </div>
-      <div class="modal-body">
-        <div class="confirm-row">
-          <div class="confirm-icon-circle" id="stale-modal-icon"></div>
-          <div>
-            <div style="font-weight:700;color:var(--text-strong);margin-bottom:4px;">구버전 파일이 선택되었습니다</div>
-            <div id="stale-modal-msg" style="font-size:12.5px;color:var(--text);line-height:1.5;"></div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-secondary" data-close-modal="stale-version-modal">취소</button>
-        <button type="button" id="btn-stale-proceed" class="btn-danger">계속 진행</button>
       </div>
     </div>
   </div>
@@ -2256,14 +2280,13 @@
     (() => {
       'use strict';
 
-      const SYNC_FILENAME = 'work_todo_sync.txt';
-      const LS_DATA_KEY = 'workTodoDashboard.sync.v1';
-      const LS_UNDO_KEY = 'workTodoDashboard.undoSnapshot.v1';
-      const LEGACY_DATA_KEY = 'workTodoDashboard.data.v1';
-      const LEGACY_PREF_KEY = 'workTodoDashboard.prefs.v1';
-      const IDB_NAME = 'WorkTodoSyncDB';
-      const IDB_STORE = 'handles';
-      const IDB_KEY = 'primary';
+      const DEFAULT_SHEET_NAME = 'work_todo_DB';
+      const LS_DATA_KEY = 'workTodoDashboard.cache.v2';
+      const LS_CFG_KEY = 'workTodoDashboard.gasConfig.v1';
+      const SS_PASS_KEY = 'workTodoDashboard.sessionPass.v1';
+      const LEGACY_DATA_KEY = 'workTodoDashboard.sync.v1';
+      const FOCUS_COOLDOWN_MS = 15000;
+      const SAVE_DEBOUNCE_MS = 800;
 
       // 2026~2028 대한민국 법정 공휴일 및 대체공휴일
       const KOREAN_HOLIDAYS = new Set([
@@ -2341,32 +2364,36 @@
         recurWeekdays: [5],
         editingProjectId: null,
         pendingDeleteId: null,
+        pendingPurgeScope: null,
         pendingMerge: null,
-        pendingStale: null,
         mobileInputCollapsed: false
       };
 
-      const canPickDir = typeof window.showDirectoryPicker === 'function';
-      const canPickFile = typeof window.showOpenFilePicker === 'function' && typeof window.showSaveFilePicker === 'function';
-      const hasDirectFSA = canPickDir || canPickFile;
       const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile|Tablet|SamsungBrowser/i.test(navigator.userAgent)
         || (navigator.maxTouchPoints > 1 && window.matchMedia('(pointer: coarse)').matches);
-      const isMobileMode = isMobileDevice || !hasDirectFSA;
-      const currentDeviceType = isMobileMode ? 'Mobile' : 'PC';
+      const currentDeviceType = isMobileDevice ? 'Mobile' : 'PC';
 
-      let hasPulledThisSession = false;
-      let unsentChangeCount = 0;
+      let gasConfig = {
+        gasUrl: '',
+        token: '',
+        passphrase: '',
+        sheetId: '',
+        sheetName: DEFAULT_SHEET_NAME,
+        sheetUrl: '',
+        rememberPassphrase: true
+      };
 
-      let syncHandleRecord = null;
-      let pendingHandleRecord = null;
-      let activeFileHandle = null;
-      let lastKnownModified = 0;
+      let lastSyncedVersion = 0;
+      let lastSyncAt = '';
+      let isConnected = false;
+      let isSyncing = false;
+      let hasSyncError = false;
+      let isDecryptionLocked = false;
       let isDirty = false;
-      let isWritingFile = false;
-      let isCheckingExternal = false;
       let isInitializing = true;
-      let externalPollTimer = null;
-      let writeQueue = Promise.resolve();
+      let saveDebounceTimer = null;
+      let lastFocusCheckMs = 0;
+      let syncChain = Promise.resolve();
 
       // Helpers
       const $ = (sel) => document.querySelector(sel);
@@ -2416,26 +2443,15 @@
         return Math.abs(h) % count;
       }
 
-      function toast(message, isError = false, action = null) {
+      function toast(message, isError = false) {
         const stack = $('#toast-stack');
         const el = document.createElement('div');
         el.className = `toast-item${isError ? ' error' : ''}`;
         el.innerHTML = `${svgIcon(isError ? 'alert' : 'check')}<span>${escapeHtml(message)}</span>`;
-        if (action && action.label && typeof action.onClick === 'function') {
-          const actBtn = document.createElement('button');
-          actBtn.type = 'button';
-          actBtn.className = 'toast-undo-btn';
-          actBtn.textContent = action.label;
-          actBtn.addEventListener('click', () => {
-            action.onClick();
-            el.remove();
-          });
-          el.appendChild(actBtn);
-        }
         stack.appendChild(el);
         setTimeout(() => {
           el.remove();
-        }, action ? 6000 : 2500);
+        }, 2500);
       }
 
       // Data Normalization & Persistence
@@ -2563,147 +2579,217 @@
           || (data.deleted_ids && data.deleted_ids.length > 0);
       }
 
-      // IndexedDB Handle Persistence
-      function idbOpen() {
-        return new Promise((resolve, reject) => {
-          if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
-          const req = indexedDB.open(IDB_NAME, 1);
-          req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) {
-              db.createObjectStore(IDB_STORE);
+      // Web Crypto API (AES-256-GCM + PBKDF2 SHA-256)
+      function bytesToBase64(bytes) {
+        const CHUNK_SIZE = 8192;
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += CHUNK_SIZE) {
+          const slice = bytes.subarray(i, i + CHUNK_SIZE);
+          binary += String.fromCharCode.apply(null, slice);
+        }
+        return btoa(binary);
+      }
+
+      function base64ToBytes(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
+
+      async function deriveAesKey(passphrase, salt, usages) {
+        if (!globalThis.crypto || !crypto.subtle) {
+          throw new Error('Web Crypto API를 사용할 수 없는 환경입니다 (HTTPS 또는 localhost 필요).');
+        }
+        const keyMaterial = await crypto.subtle.importKey(
+          'raw',
+          new TextEncoder().encode(passphrase),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          usages
+        );
+      }
+
+      async function encryptPayload(plainObj, passphrase) {
+        if (!passphrase) throw new Error('마스터 암호를 입력해 주세요.');
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(passphrase, salt, ['encrypt']);
+        const encoded = new TextEncoder().encode(JSON.stringify(plainObj));
+        const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+        return `ENC_V1:${bytesToBase64(salt)}.${bytesToBase64(iv)}.${bytesToBase64(new Uint8Array(cipherBuf))}`;
+      }
+
+      async function decryptPayload(encStr, passphrase) {
+        if (!passphrase) {
+          const err = new Error('마스터 암호가 일치하지 않습니다. 설정에서 암호를 확인해 주세요.');
+          err.isAuthError = true;
+          throw err;
+        }
+        if (typeof encStr !== 'string' || !encStr.startsWith('ENC_V1:')) {
+          throw new Error('암호화된 데이터 포맷(ENC_V1)이 올바르지 않습니다.');
+        }
+        const body = encStr.slice(7);
+        const parts = body.split('.');
+        if (parts.length !== 3) {
+          throw new Error('암호문 구조가 손상되었습니다.');
+        }
+        try {
+          const salt = base64ToBytes(parts[0]);
+          const iv = base64ToBytes(parts[1]);
+          const cipherBytes = base64ToBytes(parts[2]);
+          const key = await deriveAesKey(passphrase, salt, ['decrypt']);
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipherBytes);
+          const jsonStr = new TextDecoder().decode(plainBuf);
+          return JSON.parse(jsonStr);
+        } catch (err) {
+          const authErr = new Error('마스터 암호가 일치하지 않습니다. 설정에서 암호를 확인해 주세요.');
+          authErr.isAuthError = true;
+          throw authErr;
+        }
+      }
+
+      // GAS Config & Status Management
+      function extractSheetId(val) {
+        const raw = String(val || '').trim();
+        if (!raw) return '';
+        const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        return match ? match[1] : raw;
+      }
+
+      function getActivePassphrase() {
+        if (gasConfig.rememberPassphrase) return gasConfig.passphrase || '';
+        try {
+          return sessionStorage.getItem(SS_PASS_KEY) || gasConfig.passphrase || '';
+        } catch (err) {
+          return gasConfig.passphrase || '';
+        }
+      }
+
+      function hasRequiredConnectionConfig() {
+        return Boolean(gasConfig.gasUrl && gasConfig.token && getActivePassphrase());
+      }
+
+      function saveGasConfig() {
+        const persistObj = {
+          gasUrl: gasConfig.gasUrl,
+          token: gasConfig.token,
+          passphrase: gasConfig.rememberPassphrase ? gasConfig.passphrase : '',
+          sheetId: gasConfig.sheetId,
+          sheetName: gasConfig.sheetName || DEFAULT_SHEET_NAME,
+          sheetUrl: gasConfig.sheetUrl || '',
+          rememberPassphrase: Boolean(gasConfig.rememberPassphrase)
+        };
+        try {
+          localStorage.setItem(LS_CFG_KEY, JSON.stringify(persistObj));
+        } catch (err) {
+          // ignore quota error
+        }
+        try {
+          if (gasConfig.rememberPassphrase) {
+            sessionStorage.removeItem(SS_PASS_KEY);
+          } else if (gasConfig.passphrase) {
+            sessionStorage.setItem(SS_PASS_KEY, gasConfig.passphrase);
+          } else {
+            sessionStorage.removeItem(SS_PASS_KEY);
+          }
+        } catch (err) {
+          // ignore sessionStorage error
+        }
+      }
+
+      function loadGasConfig() {
+        try {
+          const raw = localStorage.getItem(LS_CFG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              gasConfig.gasUrl = String(parsed.gasUrl || '').trim();
+              gasConfig.token = String(parsed.token || '').trim();
+              gasConfig.rememberPassphrase = parsed.rememberPassphrase !== false;
+              gasConfig.passphrase = gasConfig.rememberPassphrase
+                ? String(parsed.passphrase || '')
+                : (sessionStorage.getItem(SS_PASS_KEY) || '');
+              gasConfig.sheetId = String(parsed.sheetId || '').trim();
+              gasConfig.sheetName = String(parsed.sheetName || DEFAULT_SHEET_NAME).trim() || DEFAULT_SHEET_NAME;
+              gasConfig.sheetUrl = String(parsed.sheetUrl || '').trim();
             }
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-      }
-
-      async function idbSaveHandle(record) {
-        try {
-          const db = await idbOpen();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.objectStore(IDB_STORE).put(record, IDB_KEY);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error);
-          });
-          db.close();
+          }
         } catch (err) {
-          // ignore IDB errors under restricted origins
+          // keep empty defaults
         }
       }
 
-      async function idbLoadHandle() {
-        try {
-          const db = await idbOpen();
-          const result = await new Promise((resolve, reject) => {
-            const tx = db.transaction(IDB_STORE, 'readonly');
-            const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => reject(req.error);
-          });
-          db.close();
-          return result;
-        } catch (err) {
-          return null;
-        }
-      }
-
-      async function idbClearHandle() {
-        try {
-          const db = await idbOpen();
-          await new Promise((resolve, reject) => {
-            const tx = db.transaction(IDB_STORE, 'readwrite');
-            tx.objectStore(IDB_STORE).delete(IDB_KEY);
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error);
-          });
-          db.close();
-        } catch (err) {
-          // ignore
-        }
-      }
-
-      function getConnectedPathLabel() {
-        const rec = syncHandleRecord || pendingHandleRecord;
-        if (!rec) return '연결된 폴더/파일 없음';
-        return rec.kind === 'directory'
-          ? `${rec.name}/${SYNC_FILENAME}`
-          : (rec.name || SYNC_FILENAME);
-      }
-
-      function formatSyncMetaText() {
-        const ver = Number.isFinite(Number(state.sync_version)) ? Number(state.sync_version) : 1;
-        if (!state.updated_at) return `초기 · v${ver}`;
-        const dev = state.last_device === 'Mobile' ? 'Mobile' : 'PC';
-        const d = new Date(state.updated_at);
-        if (Number.isNaN(d.getTime())) return `${dev} · v${ver}`;
+      function formatSyncTimeLabel(isoStr) {
+        if (!isoStr) return '없음';
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return '없음';
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
-        return `${dev} · ${hh}:${mm} · v${ver}`;
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
       }
 
-      function updateMobileSyncButtons() {
-        const pullBtn = $('#btn-mobile-pull');
-        const pushBtn = $('#btn-mobile-push');
-        if (!pullBtn || !pushBtn) return;
-
-        pullBtn.innerHTML = `${svgIcon('upload', 'icon-sm')}<span>1. 불러오기</span>`;
-
-        if (!hasPulledThisSession) {
-          pushBtn.className = 'hdr-btn mobile-only-sync btn-locked';
-          pushBtn.setAttribute('aria-disabled', 'true');
-          pushBtn.title = '먼저 [1. 불러오기]로 OneDrive 최신 파일을 가져와 주세요.';
-          pushBtn.innerHTML = `${svgIcon('lock', 'icon-sm')}<span>2. 보내기</span>`;
-        } else {
-          pushBtn.className = 'hdr-btn hdr-btn-accent mobile-only-sync';
-          pushBtn.removeAttribute('aria-disabled');
-          pushBtn.title = '변경사항을 work_todo_sync.txt로 OneDrive에 내보내기';
-          const badge = unsentChangeCount > 0
-            ? `<span class="unsent-badge tabular">미전송 ${unsentChangeCount}</span>`
-            : '';
-          pushBtn.innerHTML = `${svgIcon('share', 'icon-sm')}<span>2. 보내기</span>${badge}`;
+      function updateSettingsStatusUI() {
+        const sumEl = $('#settings-conn-summary');
+        const timeEl = $('#settings-sync-time');
+        const verEl = $('#settings-version-pill');
+        if (verEl) verEl.textContent = `v${lastSyncedVersion}`;
+        if (timeEl) timeEl.textContent = `최종 동기화: ${formatSyncTimeLabel(lastSyncAt)}`;
+        if (sumEl) {
+          if (isConnected) {
+            const nameHtml = escapeHtml(gasConfig.sheetName || DEFAULT_SHEET_NAME);
+            sumEl.innerHTML = gasConfig.sheetUrl
+              ? `연결됨: <a class="sheet-link" href="${escapeHtml(gasConfig.sheetUrl)}" target="_blank" rel="noopener noreferrer">${nameHtml}</a>`
+              : `연결됨: <strong>${nameHtml}</strong>`;
+          } else if (hasSyncError) {
+            sumEl.innerHTML = '<span style="color:var(--danger);font-weight:700;">연결 오류 또는 암호 확인 필요</span>';
+          } else {
+            sumEl.textContent = '연결된 DB 시트 없음';
+          }
         }
+        updatePurgeCountLabel();
       }
 
       function updateSyncBadge() {
-        const connectBtn = $('#btn-connect-file');
-        const pathEl = $('#popover-sync-path');
-        const disconnectBtn = $('#btn-disconnect-sync');
-        const metaEl = $('#sync-meta-info');
-
-        if (metaEl) metaEl.textContent = formatSyncMetaText();
-        if (pathEl) pathEl.textContent = getConnectedPathLabel();
-        if (disconnectBtn) disconnectBtn.classList.toggle('hidden', !syncHandleRecord && !pendingHandleRecord);
-
-        updateMobileSyncButtons();
-
-        if (!connectBtn) return;
-
-        if (activeFileHandle && syncHandleRecord) {
-          const labelName = syncHandleRecord.kind === 'directory'
-            ? syncHandleRecord.name
-            : (syncHandleRecord.name || SYNC_FILENAME);
-          if (isDirty) {
-            connectBtn.className = 'hdr-btn sync-dirty';
-            connectBtn.title = `OneDrive 동기화 중: ${getConnectedPathLabel()}`;
-            connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">동기화 중 · ${escapeHtml(labelName)}</span>`;
+        const badgeBtn = $('#btn-db-status');
+        if (badgeBtn) {
+          const sheetName = gasConfig.sheetName || DEFAULT_SHEET_NAME;
+          const timeStr = formatSyncTimeLabel(lastSyncAt);
+          if (!hasRequiredConnectionConfig() || (!isConnected && hasSyncError)) {
+            badgeBtn.className = 'hdr-btn sync-disconnected';
+            badgeBtn.title = hasSyncError
+              ? '구글 시트 연결 또는 복호화 오류가 발생했습니다. 클릭하여 설정을 확인하세요.'
+              : 'GAS URL, 접속 토큰, 마스터 암호 설정이 필요합니다.';
+            badgeBtn.innerHTML = `<span class="status-dot"></span><span>${hasSyncError ? '연결 오류' : '연결 필요'}</span>`;
+          } else if (isSyncing) {
+            badgeBtn.className = 'hdr-btn sync-dirty';
+            badgeBtn.title = `${sheetName} 동기화 진행 중...`;
+            badgeBtn.innerHTML = `<span class="status-dot"></span><span>동기화 중...</span>`;
+          } else if (isDirty) {
+            badgeBtn.className = 'hdr-btn sync-dirty';
+            badgeBtn.title = `미저장 변경 있음 · 마지막 동기화 ${timeStr} · v${lastSyncedVersion}`;
+            badgeBtn.innerHTML = `<span class="status-dot"></span><span>미저장 변경</span>`;
+          } else if (isConnected) {
+            badgeBtn.className = 'hdr-btn sync-connected';
+            badgeBtn.title = `${sheetName} · 마지막 동기화 ${timeStr} · v${lastSyncedVersion}`;
+            badgeBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">연결됨 · ${escapeHtml(sheetName)}</span>`;
           } else {
-            connectBtn.className = 'hdr-btn sync-connected';
-            connectBtn.title = `자동 동기화 중: ${getConnectedPathLabel()} (클릭하여 경로 변경)`;
-            connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">연결됨 · ${escapeHtml(labelName)}</span>`;
+            badgeBtn.className = 'hdr-btn sync-disconnected';
+            badgeBtn.title = '구글 시트 DB에 아직 연결되지 않았습니다.';
+            badgeBtn.innerHTML = `<span class="status-dot"></span><span>연결 필요</span>`;
           }
-        } else if (pendingHandleRecord) {
-          const labelName = pendingHandleRecord.name || SYNC_FILENAME;
-          connectBtn.className = 'hdr-btn sync-dirty';
-          connectBtn.title = `이전에 연결된 '${labelName}'의 접근 권한을 1회 승인하세요`;
-          connectBtn.innerHTML = `<span class="status-dot"></span><span class="hdr-btn-file-name">권한 승인 필요 · ${escapeHtml(labelName)}</span>`;
-        } else {
-          connectBtn.className = 'hdr-btn sync-disconnected';
-          connectBtn.title = '미연결 상태 (클릭하여 OneDrive 동기화 폴더 또는 work_todo_sync.txt 연결)';
-          connectBtn.innerHTML = `<span class="status-dot"></span><span>미연결 · 폴더 연결</span>`;
         }
+        updateSettingsStatusUI();
       }
 
       function saveToLocalStorage() {
@@ -2717,66 +2803,32 @@
         }
       }
 
-      function queueFileWrite() {
-        if (!activeFileHandle) return;
-        writeQueue = writeQueue.then(async () => {
-          if (!activeFileHandle) return;
-          isWritingFile = true;
-          try {
-            const payload = buildSyncPayload();
-            const writable = await activeFileHandle.createWritable();
-            await writable.write(JSON.stringify(payload, null, 2));
-            await writable.close();
-            const updatedFile = await activeFileHandle.getFile();
-            lastKnownModified = updatedFile.lastModified || Date.now();
-            isDirty = false;
-            updateSyncBadge();
-          } catch (err) {
-            updateSyncBadge();
-            toast('OneDrive 파일 자동 저장에 실패했습니다. 연결 상태를 확인하세요.', true);
-          } finally {
-            isWritingFile = false;
-          }
-        });
+      function scheduleCloudSave() {
+        if (!hasRequiredConnectionConfig() || isDecryptionLocked) return;
+        if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+        saveDebounceTimer = setTimeout(() => {
+          saveDebounceTimer = null;
+          saveToCloud({ silent: true });
+        }, SAVE_DEBOUNCE_MS);
       }
 
       function commitChange() {
         state.sync_version = (parseInt(state.sync_version, 10) || 1) + 1;
         state.last_device = currentDeviceType;
         state.updated_at = new Date().toISOString();
-        if (isMobileMode) {
-          unsentChangeCount += 1;
-        }
         saveToLocalStorage();
         isDirty = true;
         updateSyncBadge();
-        queueFileWrite();
         renderAll();
+        scheduleCloudSave();
       }
 
       function loadFromLocalStorage() {
         let loaded = null;
         try {
-          const raw = localStorage.getItem(LS_DATA_KEY);
+          const raw = localStorage.getItem(LS_DATA_KEY) || localStorage.getItem(LEGACY_DATA_KEY);
           if (raw) {
             loaded = validateAndNormalizePayload(JSON.parse(raw));
-          } else {
-            const legacyRaw = localStorage.getItem(LEGACY_DATA_KEY);
-            const legacyPrefRaw = localStorage.getItem(LEGACY_PREF_KEY);
-            if (legacyRaw || legacyPrefRaw) {
-              const legacyData = legacyRaw ? JSON.parse(legacyRaw) : { projects: [], tasks: [] };
-              const legacyPrefs = legacyPrefRaw ? JSON.parse(legacyPrefRaw) : {};
-              loaded = validateAndNormalizePayload({
-                version: 1,
-                sync_version: 1,
-                last_device: currentDeviceType,
-                updated_at: '',
-                prefs: legacyPrefs,
-                projects: Array.isArray(legacyData.projects) ? legacyData.projects : [],
-                tasks: Array.isArray(legacyData.tasks) ? legacyData.tasks : [],
-                deleted_ids: []
-              });
-            }
           }
         } catch (err) {
           loaded = null;
@@ -2810,10 +2862,10 @@
         if (isInitializing) return;
         state.updated_at = new Date().toISOString();
         saveToLocalStorage();
-        if (activeFileHandle) {
+        if (hasRequiredConnectionConfig() && isConnected && !isDecryptionLocked) {
           isDirty = true;
           updateSyncBadge();
-          queueFileWrite();
+          scheduleCloudSave();
         }
       }
 
@@ -3311,6 +3363,7 @@
       function renderAll() {
         syncFormProjectSelects();
         updateModeCounters();
+        updatePurgeCountLabel();
         if (ui.mode === 'todo') renderTodoView();
         else renderMeetingView();
       }
@@ -3503,9 +3556,11 @@
       function closeModal(id) {
         document.getElementById(id).classList.remove('open');
         if (id === 'project-modal') ui.editingProjectId = null;
-        if (id === 'delete-modal') ui.pendingDeleteId = null;
+        if (id === 'delete-modal') {
+          ui.pendingDeleteId = null;
+          ui.pendingPurgeScope = null;
+        }
         if (id === 'merge-modal') ui.pendingMerge = null;
-        if (id === 'stale-version-modal') ui.pendingStale = null;
       }
 
       // Project Management Modal
@@ -3689,16 +3744,81 @@
         toast('항목이 수정되었습니다.');
       }
 
-      // Delete Confirmation Modal
+      // Delete & Security Purge Confirmation Modal
       function openDeleteConfirmModal(taskId) {
         const task = state.tasks.find((t) => t.task_id === taskId);
         if (!task) return;
+        ui.pendingPurgeScope = null;
         ui.pendingDeleteId = taskId;
+        $('#delete-modal-title').textContent = '삭제 확인';
+        $('#delete-modal-question').textContent = '이 항목을 삭제하시겠습니까?';
         $('#delete-modal-preview').textContent = task.detail || '(내용 없음)';
+        $('#btn-confirm-delete').textContent = '삭제';
         openModal('delete-modal');
       }
 
-      function confirmDeleteTask() {
+      function getCompletedTasksForPurge(scope) {
+        const completed = state.tasks.filter((t) => t.status === '완료');
+        if (scope === 'all') return completed;
+        const days = parseInt(scope, 10);
+        if (!Number.isFinite(days) || days <= 0) return completed;
+        const cutoff = Date.now() - (days * 86400000);
+        return completed.filter((t) => {
+          const ts = Date.parse(t.completed_at || t.updated_at || t.created_at || '');
+          return Number.isFinite(ts) && ts <= cutoff;
+        });
+      }
+
+      function updatePurgeCountLabel() {
+        const label = $('#purge-count-label');
+        const scopeEl = $('#purge-scope');
+        if (!label || !scopeEl) return;
+        const targets = getCompletedTasksForPurge(scopeEl.value);
+        label.textContent = `대상 ${targets.length}건`;
+      }
+
+      function openPurgeConfirmModal() {
+        const scope = $('#purge-scope').value;
+        const targets = getCompletedTasksForPurge(scope);
+        if (!targets.length) {
+          toast('선택한 조건에 해당하는 완료 항목이 없습니다.', true);
+          return;
+        }
+        ui.pendingDeleteId = null;
+        ui.pendingPurgeScope = scope;
+        $('#delete-modal-title').textContent = '완료 항목 일괄 영구 삭제';
+        $('#delete-modal-question').textContent = `완료된 항목 ${targets.length}건을 영구 삭제하시겠습니까?`;
+        $('#delete-modal-preview').textContent = '작업 목록과 삭제 이력(deleted_ids)에서 완전히 제거되며 복구할 수 없습니다.';
+        $('#btn-confirm-delete').textContent = '영구 삭제';
+        openModal('delete-modal');
+      }
+
+      async function executeDeleteOrPurge() {
+        if (ui.pendingPurgeScope) {
+          const scope = ui.pendingPurgeScope;
+          const targets = getCompletedTasksForPurge(scope);
+          const removeSet = new Set(targets.map((t) => t.task_id));
+          state.tasks = state.tasks.filter((t) => !removeSet.has(t.task_id));
+          state.deleted_ids = (state.deleted_ids || []).filter((id) => !removeSet.has(id));
+          state.sync_version = (parseInt(state.sync_version, 10) || 1) + 1;
+          state.last_device = currentDeviceType;
+          state.updated_at = new Date().toISOString();
+          closeModal('delete-modal');
+          if (saveDebounceTimer) {
+            clearTimeout(saveDebounceTimer);
+            saveDebounceTimer = null;
+          }
+          saveToLocalStorage();
+          isDirty = true;
+          updateSyncBadge();
+          renderAll();
+          toast(`${removeSet.size}건의 완료 항목을 영구 정리했습니다.`);
+          if (hasRequiredConnectionConfig() && !isDecryptionLocked) {
+            await saveToCloud({ silent: true });
+          }
+          return;
+        }
+
         if (!ui.pendingDeleteId) return;
         const id = ui.pendingDeleteId;
         if (!Array.isArray(state.deleted_ids)) state.deleted_ids = [];
@@ -3709,7 +3829,7 @@
         toast('항목이 삭제되었습니다.');
       }
 
-      // Unified OneDrive Sync & Tombstone Merge
+      // Dataset Merge (ID + updated_at + deleted_ids tombstone)
       function mergeDatasets(remoteData, localData) {
         const deletedSet = new Set([
           ...(remoteData.deleted_ids || []),
@@ -3776,78 +3896,91 @@
         };
       }
 
-      async function resolveSyncFileHandle(record, createIfMissing) {
-        if (record.kind === 'directory') {
-          return record.handle.getFileHandle(SYNC_FILENAME, { create: createIfMissing });
+      // Google Apps Script API Client
+      async function gasRequest(reqBody) {
+        if (!gasConfig.gasUrl) {
+          throw new Error('GAS 웹앱 URL이 설정되지 않았습니다.');
         }
-        return record.handle;
-      }
-
-      async function activateConnectedRecord(record, isInitialAttach = false) {
-        const fHandle = await resolveSyncFileHandle(record, true);
-        const file = await fHandle.getFile();
-        const text = await file.text();
-
-        if (text.trim()) {
-          const parsed = validateAndNormalizePayload(JSON.parse(text));
-          if (hasAnyData(state) && !isInitialAttach) {
-            presentMergeOrLoad(parsed, record, fHandle);
-            return;
-          }
-          syncHandleRecord = record;
-          pendingHandleRecord = null;
-          activeFileHandle = fHandle;
-          lastKnownModified = file.lastModified || 0;
-          await idbSaveHandle(record);
-
-          if (hasAnyData(state) && isInitialAttach) {
-            state = mergeDatasets(parsed, state);
-            saveToLocalStorage();
-            applyPrefsFromState();
-            isDirty = true;
-            updateSyncBadge();
-            renderAll();
-            queueFileWrite();
-            toast('OneDrive 동기화 파일과 로컬 임시 데이터를 자동 병합했습니다.');
-            startExternalSyncWatcher();
-            return;
-          }
-          state = parsed;
-          saveToLocalStorage();
-          applyPrefsFromState();
-          isDirty = false;
-          updateSyncBadge();
-          renderAll();
-          toast(`${getConnectedPathLabel()} 파일을 자동으로 불러왔습니다.`);
-        } else {
-          // Empty/new sync file: bind handle and push current state immediately
-          syncHandleRecord = record;
-          pendingHandleRecord = null;
-          activeFileHandle = fHandle;
-          lastKnownModified = file.lastModified || 0;
-          await idbSaveHandle(record);
-          isDirty = true;
-          updateSyncBadge();
-          queueFileWrite();
-          await writeQueue;
-          toast(`${getConnectedPathLabel()} 파일이 생성되어 자동 동기화를 시작합니다.`);
+        const res = await fetch(gasConfig.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(reqBody)
+        });
+        if (!res.ok) {
+          throw new Error(`서버 응답 오류 (HTTP ${res.status})`);
         }
-        startExternalSyncWatcher();
-      }
-
-      async function checkExternalFileUpdate() {
-        if (!activeFileHandle || isWritingFile || isCheckingExternal) return;
-        isCheckingExternal = true;
+        const text = await res.text();
+        let data;
         try {
-          const file = await activeFileHandle.getFile();
-          if (!file || !file.lastModified || file.lastModified <= lastKnownModified || file.size === 0) return;
+          data = JSON.parse(text);
+        } catch (err) {
+          throw new Error('GAS 응답을 JSON으로 파싱할 수 없습니다. 웹앱 URL과 배포 권한을 확인하세요.');
+        }
+        return data;
+      }
 
-          const text = await file.text();
-          if (!text.trim()) return;
-          const remote = validateAndNormalizePayload(JSON.parse(text));
-          const merged = mergeDatasets(remote, buildSyncPayload());
+      function applyServerMetadata(res) {
+        if (!res || typeof res !== 'object') return;
+        if (res.sheet_id) gasConfig.sheetId = String(res.sheet_id);
+        if (res.sheet_name) gasConfig.sheetName = String(res.sheet_name);
+        if (res.sheet_url) gasConfig.sheetUrl = String(res.sheet_url);
+        saveGasConfig();
+        const sheetInput = $('#cfg-sheet-input');
+        if (sheetInput && res.sheet_id && !sheetInput.value.trim()) {
+          sheetInput.value = res.sheet_id;
+        }
+      }
 
-          lastKnownModified = file.lastModified;
+      function runSerializedSync(fn) {
+        const next = syncChain.then(fn, fn);
+        syncChain = next.catch(() => {});
+        return next;
+      }
+
+      function loadFromCloud(opts = {}) {
+        return runSerializedSync(() => loadFromCloudInternal(opts));
+      }
+
+      async function loadFromCloudInternal({ isAuto = false, silentIfSame = false } = {}) {
+        if (!hasRequiredConnectionConfig()) return false;
+        const pass = getActivePassphrase();
+        isSyncing = true;
+        hasSyncError = false;
+        updateSyncBadge();
+
+        try {
+          const res = await gasRequest({
+            token: gasConfig.token,
+            action: 'load',
+            sheet_id: gasConfig.sheetId,
+            sheet_name: gasConfig.sheetName || DEFAULT_SHEET_NAME
+          });
+
+          if (!res || !res.ok) {
+            throw new Error((res && res.error) || '구글 시트 데이터를 불러오지 못했습니다.');
+          }
+
+          applyServerMetadata(res);
+
+          if (!res.payload) {
+            lastSyncedVersion = Number(res.sync_version) || 0;
+            lastSyncAt = res.updated_at || new Date().toISOString();
+            isConnected = true;
+            hasSyncError = false;
+            isDecryptionLocked = false;
+            if (!isAuto) toast('연결된 구글 시트에 저장된 데이터가 아직 없습니다.');
+            return true;
+          }
+
+          const decrypted = await decryptPayload(res.payload, pass);
+          const remote = validateAndNormalizePayload(decrypted);
+
+          lastSyncedVersion = Number(res.sync_version) || 0;
+          lastSyncAt = res.updated_at || new Date().toISOString();
+          isConnected = true;
+          hasSyncError = false;
+          isDecryptionLocked = false;
+
           const snapshot = (obj) => JSON.stringify({
             projects: obj.projects,
             tasks: obj.tasks,
@@ -3855,283 +3988,379 @@
             prefs: obj.prefs
           });
 
-          const mergedSnap = snapshot(merged);
-          const localSnap = snapshot(buildSyncPayload());
-          const remoteSnap = snapshot(remote);
-
-          if (mergedSnap !== localSnap) {
-            const prefsChanged = JSON.stringify(merged.prefs) !== JSON.stringify(buildSyncPayload().prefs);
+          if (!isDirty) {
+            const changed = snapshot(remote) !== snapshot(buildSyncPayload());
+            if (changed) {
+              const prefsChanged = JSON.stringify(remote.prefs) !== JSON.stringify(buildSyncPayload().prefs);
+              state = remote;
+              saveToLocalStorage();
+              if (prefsChanged) applyPrefsFromState();
+              else renderAll();
+              toast(isAuto ? '구글 시트 최신 변경사항을 반영했습니다.' : '구글 시트 데이터를 불러왔습니다.');
+            } else if (!silentIfSame) {
+              toast('구글 시트 데이터가 이미 최신 상태입니다.');
+            }
+          } else {
+            const merged = mergeDatasets(remote, buildSyncPayload());
             state = merged;
             saveToLocalStorage();
-            if (prefsChanged) applyPrefsFromState();
-            else renderAll();
-            if (mergedSnap !== remoteSnap) {
-              queueFileWrite();
-            }
-            toast('OneDrive 파일의 최신 변경사항을 자동 병합했습니다.');
+            applyPrefsFromState();
+            renderAll();
+            await saveToCloudInternal({ silent: isAuto });
           }
+
+          return true;
         } catch (err) {
-          // ignore transient file lock during OneDrive sync
+          hasSyncError = true;
+          if (err && err.isAuthError) {
+            isDecryptionLocked = true;
+            isConnected = false;
+          }
+          if (!isAuto || (err && err.isAuthError)) {
+            toast(err.message || '구글 시트 불러오기에 실패했습니다.', true);
+          }
+          return false;
         } finally {
-          isCheckingExternal = false;
+          isSyncing = false;
+          updateSyncBadge();
         }
       }
 
-      function startExternalSyncWatcher() {
-        if (externalPollTimer) clearInterval(externalPollTimer);
-        if (!activeFileHandle) return;
-        externalPollTimer = setInterval(checkExternalFileUpdate, 10000);
+      function saveToCloud(opts = {}) {
+        return runSerializedSync(() => saveToCloudInternal(opts));
       }
 
-      function disconnectSyncHandle() {
-        if (externalPollTimer) {
-          clearInterval(externalPollTimer);
-          externalPollTimer = null;
+      async function saveToCloudInternal({ silent = false, force = false } = {}) {
+        if (!hasRequiredConnectionConfig()) {
+          if (!silent) toast('구글 시트 DB 연결 설정을 먼저 완료해 주세요.', true);
+          return false;
         }
-        syncHandleRecord = null;
-        pendingHandleRecord = null;
-        activeFileHandle = null;
-        lastKnownModified = 0;
-        idbClearHandle();
+        if (isDecryptionLocked) {
+          if (!silent) toast('마스터 암호가 일치하지 않아 저장이 잠겼습니다. 설정에서 암호를 확인해 주세요.', true);
+          return false;
+        }
+
+        const pass = getActivePassphrase();
+        isSyncing = true;
+        hasSyncError = false;
         updateSyncBadge();
-        closeHeaderPopovers();
-        toast('로컬 폴더/파일 연결이 해제되었습니다.');
-      }
 
-      function saveUndoSnapshot() {
         try {
-          localStorage.setItem(LS_UNDO_KEY, JSON.stringify(buildSyncPayload()));
-        } catch (err) {
-          // ignore storage errors
-        }
-      }
+          for (let attempt = 0; attempt < 3; attempt += 1) {
+            const payloadObj = buildSyncPayload();
+            const encrypted = await encryptPayload(payloadObj, pass);
+            const res = await gasRequest({
+              token: gasConfig.token,
+              action: 'save',
+              sheet_id: gasConfig.sheetId,
+              sheet_name: gasConfig.sheetName || DEFAULT_SHEET_NAME,
+              payload: encrypted,
+              base_version: lastSyncedVersion,
+              updated_at: payloadObj.updated_at,
+              last_device: currentDeviceType,
+              force: Boolean(force)
+            });
 
-      function undoLastImport() {
-        try {
-          const raw = localStorage.getItem(LS_UNDO_KEY);
-          if (!raw) {
-            toast('복구할 직전 스냅샷이 없습니다.', true);
-            return;
+            if (res && res.ok) {
+              applyServerMetadata(res);
+              lastSyncedVersion = Number(res.sync_version) || lastSyncedVersion;
+              lastSyncAt = res.updated_at || new Date().toISOString();
+              isDirty = false;
+              isConnected = true;
+              hasSyncError = false;
+              isDecryptionLocked = false;
+              if (!silent) toast('구글 시트에 암호화하여 저장했습니다.');
+              return true;
+            }
+
+            if (res && res.error === 'VERSION_CONFLICT' && attempt < 2) {
+              const serverVer = Number(res.server_version ?? res.sync_version);
+              if (Number.isFinite(serverVer)) lastSyncedVersion = serverVer;
+
+              if (res.payload) {
+                const decrypted = await decryptPayload(res.payload, pass);
+                const remote = validateAndNormalizePayload(decrypted);
+                state = mergeDatasets(remote, buildSyncPayload());
+                saveToLocalStorage();
+                renderAll();
+              }
+              continue;
+            }
+
+            throw new Error((res && res.error) || '구글 시트 저장에 실패했습니다.');
           }
-          state = validateAndNormalizePayload(JSON.parse(raw));
-          localStorage.removeItem(LS_UNDO_KEY);
-          saveToLocalStorage();
-          applyPrefsFromState();
-          isDirty = Boolean(activeFileHandle) || isMobileMode;
+
+          throw new Error('버전 충돌 재시도 횟수를 초과했습니다. 다시 시도해 주세요.');
+        } catch (err) {
+          hasSyncError = true;
+          if (err && err.isAuthError) {
+            isDecryptionLocked = true;
+            isConnected = false;
+          }
+          toast(err.message || '구글 시트 저장에 실패했습니다.', true);
+          return false;
+        } finally {
+          isSyncing = false;
           updateSyncBadge();
-          renderAll();
-          if (activeFileHandle) queueFileWrite();
-          toast('불러오기 직전 상태로 복구했습니다.');
-        } catch (err) {
-          toast('직전 상태 복구에 실패했습니다.', true);
         }
       }
 
-      function highlightPullButton() {
-        const pullBtn = $('#btn-mobile-pull');
-        if (!pullBtn) return;
-        pullBtn.classList.remove('btn-pull-highlight');
-        void pullBtn.offsetWidth;
-        pullBtn.classList.add('btn-pull-highlight');
-        setTimeout(() => pullBtn.classList.remove('btn-pull-highlight'), 2000);
-      }
-
-      function presentMergeOrLoad(incomingData, incomingRecord, resolvedFileHandle) {
-        if (!hasAnyData(state)) {
-          saveUndoSnapshot();
-          state = incomingData;
-          hasPulledThisSession = true;
-          unsentChangeCount = 0;
-          if (incomingRecord && resolvedFileHandle) {
-            syncHandleRecord = incomingRecord;
-            pendingHandleRecord = null;
-            activeFileHandle = resolvedFileHandle;
-            idbSaveHandle(incomingRecord);
-            startExternalSyncWatcher();
-          }
-          saveToLocalStorage();
-          applyPrefsFromState();
-          isDirty = false;
+      async function connectWithPing({ isAuto = false } = {}) {
+        if (!hasRequiredConnectionConfig()) {
+          isConnected = false;
           updateSyncBadge();
-          renderAll();
-          toast(
-            incomingRecord ? 'OneDrive 저장 파일을 연결하고 데이터를 불러왔습니다.' : '파일을 불러왔습니다.',
-            false,
-            incomingRecord ? null : { label: '실행 취소', onClick: undoLastImport }
-          );
-          return;
+          return false;
         }
+        isSyncing = true;
+        hasSyncError = false;
+        updateSyncBadge();
 
-        ui.pendingMerge = { data: incomingData, record: incomingRecord, fileHandle: resolvedFileHandle };
-        $('#merge-modal-summary').textContent =
-          `현재 화면(v${state.sync_version} · 프로젝트 ${state.projects.length}개 · 항목 ${state.tasks.length}건)과 불러온 파일(v${incomingData.sync_version} · 프로젝트 ${incomingData.projects.length}개 · 항목 ${incomingData.tasks.length}건)을 어떻게 처리할까요?`;
-        openModal('merge-modal');
-      }
-
-      function checkStaleAndProceed(incomingData, incomingRecord, resolvedFileHandle) {
-        const incVer = parseInt(incomingData.sync_version, 10) || 1;
-        const curVer = parseInt(state.sync_version, 10) || 1;
-        const isOlderVersion = incVer < curVer;
-        const isOlderTime = Boolean(incomingData.updated_at && state.updated_at && incomingData.updated_at < state.updated_at);
-
-        if (hasAnyData(state) && (isOlderVersion || isOlderTime)) {
-          ui.pendingStale = { data: incomingData, record: incomingRecord, fileHandle: resolvedFileHandle };
-          $('#stale-modal-msg').textContent =
-            `선택한 파일(v${incVer} · ${incomingData.last_device})이 현재 데이터(v${curVer} · ${state.last_device})보다 이전 버전입니다. 계속하시겠습니까?`;
-          openModal('stale-version-modal');
-          return;
-        }
-        presentMergeOrLoad(incomingData, incomingRecord, resolvedFileHandle);
-      }
-
-      async function pickSyncDirectory() {
-        closeModal('connect-choice-modal');
-        if (!canPickDir) {
-          toast('현재 브라우저에서는 폴더 직접 연결이 지원되지 않습니다. 파일 연결 또는 불러오기를 이용해 주세요.', true);
-          return;
-        }
         try {
-          const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-          const perm = await dirHandle.requestPermission({ mode: 'readwrite' });
-          if (perm !== 'granted') {
-            toast('폴더 읽기/쓰기 권한이 필요합니다.', true);
-            return;
-          }
-          const rec = { kind: 'directory', handle: dirHandle, name: dirHandle.name };
-          await activateConnectedRecord(rec, false);
-        } catch (err) {
-          if (err && err.name !== 'AbortError') {
-            toast(err.message || '폴더 연결에 실패했습니다.', true);
-          }
-        }
-      }
-
-      async function pickNewSaveFile() {
-        closeModal('connect-choice-modal');
-        if (!window.showSaveFilePicker) {
-          toast('현재 브라우저 환경에서는 파일 직접 연결이 제한됩니다. [JSON 백업]을 이용해 주세요.', true);
-          return;
-        }
-        try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName: SYNC_FILENAME,
-            types: [
-              { description: '동기화 파일 (.txt / .json)', accept: { 'text/plain': ['.txt'], 'application/json': ['.json'] } }
-            ]
+          const res = await gasRequest({
+            token: gasConfig.token,
+            action: 'ping',
+            sheet_id: gasConfig.sheetId,
+            sheet_name: gasConfig.sheetName || DEFAULT_SHEET_NAME
           });
-          const rec = { kind: 'file', handle, name: handle.name };
-          syncHandleRecord = rec;
-          pendingHandleRecord = null;
-          activeFileHandle = handle;
-          await idbSaveHandle(rec);
+          if (!res || !res.ok) {
+            throw new Error((res && res.error) || '구글 시트 연결 테스트에 실패했습니다.');
+          }
+
+          applyServerMetadata(res);
+          isConnected = true;
+          hasSyncError = false;
+          isSyncing = false;
+          updateSyncBadge();
+
+          if (res.has_data) {
+            const loaded = await loadFromCloud({ isAuto });
+            return loaded;
+          }
+
+          lastSyncedVersion = Number(res.sync_version) || 0;
+          lastSyncAt = res.updated_at || '';
+          updateSyncBadge();
+
+          if (hasAnyData(state)) {
+            await saveToCloud({ silent: isAuto });
+          } else if (!isAuto) {
+            toast(`${gasConfig.sheetName || DEFAULT_SHEET_NAME} 시트에 연결되었습니다.`);
+          }
+          return true;
+        } catch (err) {
+          isConnected = false;
+          hasSyncError = true;
+          isSyncing = false;
+          updateSyncBadge();
+          if (!isAuto) {
+            toast(err.message || '연결 테스트에 실패했습니다.', true);
+          }
+          return false;
+        }
+      }
+
+      function populateSettingsForm() {
+        $('#cfg-gas-url').value = gasConfig.gasUrl || '';
+        $('#cfg-token').value = gasConfig.token || '';
+        $('#cfg-passphrase').value = getActivePassphrase() || '';
+        $('#cfg-sheet-input').value = gasConfig.sheetId || '';
+        $('#cfg-remember-pass').checked = gasConfig.rememberPassphrase !== false;
+        updateSettingsStatusUI();
+      }
+
+      function openSettingsModal() {
+        populateSettingsForm();
+        openModal('settings-modal');
+      }
+
+      async function handleTestAndSaveConfig() {
+        const url = $('#cfg-gas-url').value.trim();
+        const token = $('#cfg-token').value.trim();
+        const pass = $('#cfg-passphrase').value;
+        const sheetId = extractSheetId($('#cfg-sheet-input').value);
+        const remember = $('#cfg-remember-pass').checked;
+
+        if (!url) { toast('GAS 웹앱 URL을 입력하세요.', true); $('#cfg-gas-url').focus(); return; }
+        if (!token) { toast('접속 토큰을 입력하세요.', true); $('#cfg-token').focus(); return; }
+        if (!pass) { toast('마스터 암호를 입력하세요.', true); $('#cfg-passphrase').focus(); return; }
+
+        gasConfig.gasUrl = url;
+        gasConfig.token = token;
+        gasConfig.passphrase = pass;
+        gasConfig.sheetId = sheetId;
+        gasConfig.rememberPassphrase = remember;
+        if (!sheetId) gasConfig.sheetName = DEFAULT_SHEET_NAME;
+        isDecryptionLocked = false;
+        saveGasConfig();
+
+        await connectWithPing({ isAuto: false });
+      }
+
+      async function handleCreateNewDbSheet() {
+        const url = $('#cfg-gas-url').value.trim();
+        const token = $('#cfg-token').value.trim();
+        const pass = $('#cfg-passphrase').value;
+        const remember = $('#cfg-remember-pass').checked;
+
+        if (!url || !token || !pass) {
+          toast('GAS 웹앱 URL, 접속 토큰, 마스터 암호를 먼저 입력하세요.', true);
+          return;
+        }
+
+        gasConfig.gasUrl = url;
+        gasConfig.token = token;
+        gasConfig.passphrase = pass;
+        gasConfig.rememberPassphrase = remember;
+        isDecryptionLocked = false;
+        saveGasConfig();
+
+        isSyncing = true;
+        hasSyncError = false;
+        updateSyncBadge();
+
+        try {
+          const res = await gasRequest({
+            token: gasConfig.token,
+            action: 'set_sheet',
+            sheet_id: '',
+            sheet_name: DEFAULT_SHEET_NAME,
+            create_new: true
+          });
+          if (!res || !res.ok) {
+            throw new Error((res && res.error) || '새 DB 시트 생성에 실패했습니다.');
+          }
+          gasConfig.sheetId = String(res.sheet_id || '');
+          gasConfig.sheetName = String(res.sheet_name || DEFAULT_SHEET_NAME);
+          gasConfig.sheetUrl = String(res.sheet_url || '');
+          saveGasConfig();
+          $('#cfg-sheet-input').value = gasConfig.sheetId;
+
+          lastSyncedVersion = Number(res.sync_version) || 0;
+          lastSyncAt = res.updated_at || '';
+          isConnected = true;
+          isSyncing = false;
+          updateSyncBadge();
+
+          if (hasAnyData(state)) {
+            await saveToCloud({ silent: true });
+          }
+          toast(`새 시트(${gasConfig.sheetName})가 생성되어 전환되었습니다.`);
+        } catch (err) {
+          isSyncing = false;
+          hasSyncError = true;
+          updateSyncBadge();
+          toast(err.message || '새 DB 시트 생성에 실패했습니다.', true);
+        }
+      }
+
+      function handleResetConfig() {
+        if (saveDebounceTimer) {
+          clearTimeout(saveDebounceTimer);
+          saveDebounceTimer = null;
+        }
+        try {
+          localStorage.removeItem(LS_CFG_KEY);
+          sessionStorage.removeItem(SS_PASS_KEY);
+        } catch (err) {
+          // ignore
+        }
+        gasConfig = {
+          gasUrl: '',
+          token: '',
+          passphrase: '',
+          sheetId: '',
+          sheetName: DEFAULT_SHEET_NAME,
+          sheetUrl: '',
+          rememberPassphrase: true
+        };
+        lastSyncedVersion = 0;
+        lastSyncAt = '';
+        isConnected = false;
+        isSyncing = false;
+        hasSyncError = false;
+        isDecryptionLocked = false;
+        populateSettingsForm();
+        updateSyncBadge();
+        toast('구글 시트 DB 연결 정보가 초기화되었습니다.');
+      }
+
+      // Local Encrypted Backup & Restore (with Legacy Unencrypted Migration)
+      async function handleLocalBackup() {
+        const pass = getActivePassphrase() || ($('#cfg-passphrase') ? $('#cfg-passphrase').value : '');
+        if (!pass) {
+          toast('암호화 백업을 위해 마스터 암호를 먼저 입력해 주세요.', true);
+          openSettingsModal();
+          return;
+        }
+        try {
+          const encrypted = await encryptPayload(buildSyncPayload(), pass);
+          const wrapper = {
+            format: 'WORK_TODO_ENC_BACKUP_V1',
+            created_at: new Date().toISOString(),
+            encrypted_payload: encrypted
+          };
+          const blob = new Blob([JSON.stringify(wrapper, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `work_todo_backup_${getTodayStr().replace(/-/g, '')}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          toast('암호화된 로컬 백업 파일이 다운로드되었습니다.');
+        } catch (err) {
+          toast(err.message || '로컬 백업 생성에 실패했습니다.', true);
+        }
+      }
+
+      function presentMergeOrLoad(incomingData) {
+        if (!hasAnyData(state)) {
+          state = incomingData;
+          state.sync_version = (parseInt(state.sync_version, 10) || 1) + 1;
+          state.last_device = currentDeviceType;
+          state.updated_at = new Date().toISOString();
           saveToLocalStorage();
+          applyPrefsFromState();
           isDirty = true;
           updateSyncBadge();
-          queueFileWrite();
-          await writeQueue;
-          startExternalSyncWatcher();
-          toast(`새 ${SYNC_FILENAME} 파일이 연결되어 자동 동기화됩니다.`);
-        } catch (err) {
-          if (err && err.name !== 'AbortError') {
-            toast('저장 파일 연결에 실패했습니다.', true);
-          }
-        }
-      }
-
-      async function pickExistingSaveFile() {
-        closeModal('connect-choice-modal');
-        if (!window.showOpenFilePicker) {
-          toast('현재 브라우저 환경에서는 파일 직접 연결이 제한됩니다. [불러오기]를 이용해 주세요.', true);
+          renderAll();
+          scheduleCloudSave();
+          toast('로컬 백업 데이터를 복원했습니다.');
           return;
         }
-        try {
-          const [handle] = await window.showOpenFilePicker({
-            multiple: false,
-            types: [
-              { description: '동기화 파일 (.txt / .json)', accept: { 'text/plain': ['.txt'], 'application/json': ['.json'] } }
-            ]
-          });
-          const perm = await handle.requestPermission({ mode: 'readwrite' });
-          if (perm !== 'granted') {
-            toast('파일 읽기/쓰기 권한이 필요합니다.', true);
-            return;
-          }
-          const rec = { kind: 'file', handle, name: handle.name };
-          await activateConnectedRecord(rec, false);
-        } catch (err) {
-          if (err && err.name !== 'AbortError') {
-            toast(err.message || '기존 저장 파일을 읽을 수 없습니다.', true);
-          }
-        }
-      }
 
-      async function approvePendingHandle() {
-        if (!pendingHandleRecord) return;
-        try {
-          const perm = await pendingHandleRecord.handle.requestPermission({ mode: 'readwrite' });
-          if (perm === 'granted') {
-            await activateConnectedRecord(pendingHandleRecord, true);
-          } else {
-            toast('권한이 승인되지 않았습니다.', true);
-          }
-        } catch (err) {
-          toast('저장소 권한 승인에 실패했습니다. 경로를 다시 연결해 주세요.', true);
-          pendingHandleRecord = null;
-          await idbClearHandle();
-          updateSyncBadge();
-        }
-      }
-
-      function backupJsonDownload(customMessage = `${SYNC_FILENAME} 백업 파일이 다운로드되었습니다.`) {
-        const blob = new Blob([JSON.stringify(buildSyncPayload(), null, 2)], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = SYNC_FILENAME;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        toast(customMessage);
-      }
-
-      async function pushToOneDriveShare() {
-        if (isMobileMode && !hasPulledThisSession) {
-          toast('PC 데이터 충돌을 막기 위해 먼저 [1. 불러오기]로 OneDrive 최신 파일을 가져와 주세요.', true);
-          highlightPullButton();
-          return;
-        }
-        const payloadText = JSON.stringify(buildSyncPayload(), null, 2);
-        const file = new File([payloadText], SYNC_FILENAME, { type: 'text/plain' });
-        try {
-          if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-            await navigator.share({
-              files: [file],
-              title: '업무 To-Do 동기화'
-            });
-            unsentChangeCount = 0;
-            isDirty = false;
-            updateSyncBadge();
-            toast(`OneDrive로 ${SYNC_FILENAME} 전송이 완료되었습니다.`);
-            return;
-          }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
-        backupJsonDownload(`Download 폴더에 ${SYNC_FILENAME}가 저장되었습니다. 기존 중복 파일 정리 후 OneDrive에 업로드해 주세요.`);
-        unsentChangeCount = 0;
-        isDirty = false;
-        updateSyncBadge();
+        ui.pendingMerge = { data: incomingData };
+        $('#merge-modal-summary').textContent =
+          `현재 화면(프로젝트 ${state.projects.length}개 · 항목 ${state.tasks.length}건)과 백업 파일(프로젝트 ${incomingData.projects.length}개 · 항목 ${incomingData.tasks.length}건)을 어떻게 처리할까요?`;
+        openModal('merge-modal');
       }
 
       function handleImportFile(file) {
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = async () => {
           try {
-            const parsed = validateAndNormalizePayload(JSON.parse(String(reader.result || '{}')));
-            checkStaleAndProceed(parsed, null, null);
+            const rawText = String(reader.result || '').trim();
+            if (!rawText) throw new Error('빈 파일입니다.');
+
+            let plainObj;
+            if (rawText.startsWith('ENC_V1:')) {
+              const pass = getActivePassphrase() || ($('#cfg-passphrase') ? $('#cfg-passphrase').value : '');
+              plainObj = await decryptPayload(rawText, pass);
+            } else {
+              const parsedJson = JSON.parse(rawText);
+              if (parsedJson && typeof parsedJson.encrypted_payload === 'string' && parsedJson.encrypted_payload.startsWith('ENC_V1:')) {
+                const pass = getActivePassphrase() || ($('#cfg-passphrase') ? $('#cfg-passphrase').value : '');
+                plainObj = await decryptPayload(parsedJson.encrypted_payload, pass);
+              } else {
+                plainObj = parsedJson;
+              }
+            }
+
+            const normalized = validateAndNormalizePayload(plainObj);
+            presentMergeOrLoad(normalized);
           } catch (err) {
-            toast(err.message || '파일을 읽는 중 오류가 발생했습니다.', true);
+            toast(err.message || '백업 파일을 복원하는 중 오류가 발생했습니다.', true);
           }
         };
         reader.readAsText(file, 'utf-8');
@@ -4139,8 +4368,6 @@
 
       // Static Icons & Event Binding
       function closeHeaderPopovers() {
-        $('#backup-dropdown-menu').classList.remove('open');
-        $('#btn-backup-menu').setAttribute('aria-expanded', 'false');
         $('#display-popover').classList.remove('open');
         $('#btn-display-menu').setAttribute('aria-expanded', 'false');
       }
@@ -4150,21 +4377,10 @@
         $('#zoom-out-btn').innerHTML = svgIcon('minus', 'icon-sm');
         $('#zoom-in-btn').innerHTML = svgIcon('plus', 'icon-sm');
         $('#btn-project-manage').innerHTML = `${svgIcon('settings', 'icon-sm')}<span>프로젝트 관리</span>`;
-        $('#btn-connect-file').innerHTML = `<span class="status-dot"></span><span>미연결 · 폴더 연결</span>`;
-        $('#btn-backup-menu').innerHTML = `${svgIcon('save', 'icon-sm')}<span>백업 / 복원</span>${svgIcon('chevronDown', 'icon-sm')}`;
-        $('#btn-backup-share').innerHTML = `${svgIcon('share', 'icon-sm')}<span>OneDrive로 보내기 (공유)</span>`;
-        $('#btn-backup-json').innerHTML = `${svgIcon('download', 'icon-sm')}<span>동기화 파일 다운로드</span>`;
-        $('#btn-import-json').innerHTML = `${svgIcon('upload', 'icon-sm')}<span>동기화 파일 불러오기</span>`;
-        $('#btn-display-menu').innerHTML = `${svgIcon('sliders', 'icon-sm')}<span>화면/저장 설정</span>`;
+        $('#btn-db-status').innerHTML = `<span class="status-dot"></span><span>연결 필요</span>`;
+        $('#btn-display-menu').innerHTML = `${svgIcon('sliders', 'icon-sm')}<span>화면 설정</span>`;
         $('#btn-back-all-meetings').innerHTML = `${svgIcon('arrowLeft', 'icon-sm')}<span>전체 회의 목록 보기</span>`;
         $('#delete-modal-icon').innerHTML = svgIcon('alert');
-        $('#stale-modal-icon').innerHTML = svgIcon('alert');
-
-        if (isMobileMode) {
-          document.body.classList.add('mobile-sync-mode');
-          $('#empty-connect-file').textContent = 'OneDrive에서 불러오기';
-        }
-        updateMobileSyncButtons();
 
         document.querySelectorAll('[data-icon]').forEach((el) => {
           el.innerHTML = svgIcon(el.dataset.icon);
@@ -4178,15 +4394,6 @@
         // Header controls
         $('#mode-btn-todo').addEventListener('click', () => applyMode('todo'));
         $('#mode-btn-meeting').addEventListener('click', () => applyMode('meeting'));
-
-        $('#btn-backup-menu').addEventListener('click', (e) => {
-          e.stopPropagation();
-          const menu = $('#backup-dropdown-menu');
-          const willOpen = !menu.classList.contains('open');
-          closeHeaderPopovers();
-          menu.classList.toggle('open', willOpen);
-          $('#btn-backup-menu').setAttribute('aria-expanded', String(willOpen));
-        });
 
         $('#btn-display-menu').addEventListener('click', (e) => {
           e.stopPropagation();
@@ -4208,59 +4415,36 @@
         $('#zoom-in-btn').addEventListener('click', () => applyZoom(ui.zoom + 5));
         $('#zoom-reset-btn').addEventListener('click', () => applyZoom(100));
 
-        $('#btn-connect-file').addEventListener('click', () => {
-          if (pendingHandleRecord) {
-            approvePendingHandle();
-            return;
-          }
-          openModal('connect-choice-modal');
-        });
-        $('#empty-connect-file').addEventListener('click', () => {
-          if (isMobileMode) {
-            $('#file-import-input').click();
-          } else if (pendingHandleRecord) {
-            approvePendingHandle();
-          } else {
-            openModal('connect-choice-modal');
-          }
-        });
-        $('#btn-change-sync-path').addEventListener('click', () => {
-          closeHeaderPopovers();
-          if (isMobileMode) {
-            $('#file-import-input').click();
-          } else {
-            openModal('connect-choice-modal');
-          }
-        });
-        $('#btn-disconnect-sync').addEventListener('click', disconnectSyncHandle);
+        $('#btn-db-status').addEventListener('click', openSettingsModal);
+        $('#empty-open-settings').addEventListener('click', openSettingsModal);
 
-        $('#btn-choice-open-folder').addEventListener('click', pickSyncDirectory);
-        $('#btn-choice-open-existing').addEventListener('click', pickExistingSaveFile);
-        $('#btn-choice-create-new').addEventListener('click', pickNewSaveFile);
-
-        $('#btn-mobile-pull').addEventListener('click', () => $('#file-import-input').click());
-        $('#btn-mobile-push').addEventListener('click', pushToOneDriveShare);
-        $('#btn-backup-share').addEventListener('click', () => {
-          closeHeaderPopovers();
-          pushToOneDriveShare();
-        });
-        $('#btn-backup-json').addEventListener('click', () => {
-          closeHeaderPopovers();
-          backupJsonDownload();
-        });
-        $('#btn-import-json').addEventListener('click', () => {
-          closeHeaderPopovers();
-          $('#file-import-input').click();
-        });
+        // Settings modal actions
+        $('#btn-cfg-test-save').addEventListener('click', handleTestAndSaveConfig);
+        $('#btn-cfg-new-sheet').addEventListener('click', handleCreateNewDbSheet);
+        $('#btn-cfg-reset').addEventListener('click', handleResetConfig);
+        $('#btn-cloud-save').addEventListener('click', () => saveToCloud({ silent: false }));
+        $('#btn-cloud-load').addEventListener('click', () => loadFromCloud({ isAuto: false, silentIfSame: false }));
+        $('#btn-local-backup').addEventListener('click', handleLocalBackup);
+        $('#btn-local-restore').addEventListener('click', () => $('#file-import-input').click());
+        $('#purge-scope').addEventListener('change', updatePurgeCountLabel);
+        $('#btn-purge-completed').addEventListener('click', openPurgeConfirmModal);
 
         $('#mobile-input-toggle-btn').addEventListener('click', () => {
           ui.mobileInputCollapsed = !ui.mobileInputCollapsed;
           updateMobileDrawerToggle();
         });
 
-        window.addEventListener('focus', () => checkExternalFileUpdate());
+        const handleFocusSync = () => {
+          if (!hasRequiredConnectionConfig() || !isConnected || isDecryptionLocked) return;
+          const nowMs = Date.now();
+          if (nowMs - lastFocusCheckMs < FOCUS_COOLDOWN_MS) return;
+          lastFocusCheckMs = nowMs;
+          loadFromCloud({ isAuto: true, silentIfSame: true });
+        };
+
+        window.addEventListener('focus', handleFocusSync);
         document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) checkExternalFileUpdate();
+          if (!document.hidden) handleFocusSync();
         });
         $('#file-import-input').addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
@@ -4461,79 +4645,41 @@
 
         // Edit / Delete / Merge Modal Events
         $('#edit-task-form').addEventListener('submit', saveEditedTask);
-        $('#btn-confirm-delete').addEventListener('click', confirmDeleteTask);
+        $('#btn-confirm-delete').addEventListener('click', executeDeleteOrPurge);
 
         $('#btn-merge-combine').addEventListener('click', () => {
           if (!ui.pendingMerge) return;
-          const { data, record, fileHandle: fHandle } = ui.pendingMerge;
-          saveUndoSnapshot();
-          const beforeIncoming = JSON.stringify({ projects: data.projects, tasks: data.tasks, deleted_ids: data.deleted_ids });
+          const { data } = ui.pendingMerge;
           const merged = mergeDatasets(data, buildSyncPayload());
+          merged.sync_version = Math.max(merged.sync_version, (parseInt(state.sync_version, 10) || 1)) + 1;
+          merged.last_device = currentDeviceType;
+          merged.updated_at = new Date().toISOString();
           state = merged;
-          hasPulledThisSession = true;
-          const afterMerged = JSON.stringify({ projects: merged.projects, tasks: merged.tasks, deleted_ids: merged.deleted_ids });
-          if (isMobileMode) {
-            unsentChangeCount = afterMerged !== beforeIncoming ? Math.max(unsentChangeCount, 1) : 0;
-          }
-          if (record && fHandle) {
-            syncHandleRecord = record;
-            pendingHandleRecord = null;
-            activeFileHandle = fHandle;
-            idbSaveHandle(record);
-            startExternalSyncWatcher();
-          }
           closeModal('merge-modal');
           saveToLocalStorage();
           applyPrefsFromState();
-          isDirty = Boolean(activeFileHandle) || (isMobileMode && unsentChangeCount > 0);
+          isDirty = true;
           updateSyncBadge();
           renderAll();
-          if (activeFileHandle) queueFileWrite();
-          toast(
-            '중복 및 삭제 이력을 반영해 데이터를 병합했습니다.',
-            false,
-            record ? null : { label: '실행 취소', onClick: undoLastImport }
-          );
+          scheduleCloudSave();
+          toast('백업 데이터를 병합해 복원했습니다.');
         });
 
-        $('#btn-merge-overwrite').addEventListener('click', async () => {
+        $('#btn-merge-overwrite').addEventListener('click', () => {
           if (!ui.pendingMerge) return;
-          const { data, record, fileHandle: fHandle } = ui.pendingMerge;
-          saveUndoSnapshot();
+          const { data } = ui.pendingMerge;
+          data.sync_version = Math.max(parseInt(data.sync_version, 10) || 1, parseInt(state.sync_version, 10) || 1) + 1;
+          data.last_device = currentDeviceType;
+          data.updated_at = new Date().toISOString();
           state = data;
-          hasPulledThisSession = true;
-          unsentChangeCount = 0;
-          if (record && fHandle) {
-            syncHandleRecord = record;
-            pendingHandleRecord = null;
-            activeFileHandle = fHandle;
-            try {
-              const f = await fHandle.getFile();
-              lastKnownModified = f.lastModified || Date.now();
-            } catch (err) {
-              lastKnownModified = Date.now();
-            }
-            idbSaveHandle(record);
-            startExternalSyncWatcher();
-          }
           closeModal('merge-modal');
           saveToLocalStorage();
           applyPrefsFromState();
-          isDirty = false;
+          isDirty = true;
           updateSyncBadge();
           renderAll();
-          toast(
-            '불러온 파일 데이터로 덮어썼습니다.',
-            false,
-            record ? null : { label: '실행 취소', onClick: undoLastImport }
-          );
-        });
-
-        $('#btn-stale-proceed').addEventListener('click', () => {
-          if (!ui.pendingStale) return;
-          const { data, record, fileHandle: fHandle } = ui.pendingStale;
-          closeModal('stale-version-modal');
-          presentMergeOrLoad(data, record, fHandle);
+          scheduleCloudSave();
+          toast('백업 파일 데이터로 덮어썼습니다.');
         });
 
         // Modal close buttons, backdrop clicks, Escape key
@@ -4553,38 +4699,19 @@
         });
       }
 
-      async function restoreSavedSyncHandle() {
-        if (isMobileMode || !hasDirectFSA) return;
-        const saved = await idbLoadHandle();
-        if (!saved || !saved.handle || typeof saved.handle.queryPermission !== 'function') {
-          openModal('connect-choice-modal');
-          return;
-        }
-        try {
-          const perm = await saved.handle.queryPermission({ mode: 'readwrite' });
-          if (perm === 'granted') {
-            await activateConnectedRecord(saved, true);
-          } else if (perm === 'prompt') {
-            pendingHandleRecord = saved;
-            updateSyncBadge();
-            toast(`'${saved.name}' 연결이 복원되었습니다. 상단 [권한 승인 필요] 버튼을 1회 클릭하세요.`);
-          } else {
-            await idbClearHandle();
-            updateSyncBadge();
-            openModal('connect-choice-modal');
-          }
-        } catch (err) {
-          await idbClearHandle();
-          updateSyncBadge();
-          openModal('connect-choice-modal');
+      function registerServiceWorker() {
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
       }
 
       // Initialize
       async function init() {
+        loadGasConfig();
         loadFromLocalStorage();
         mountStaticIcons();
         bindEvents();
+        registerServiceWorker();
 
         const todayStr = getTodayStr();
         $('#form-due-date').value = todayStr;
@@ -4597,7 +4724,11 @@
         applyMode(ui.mode);
         isInitializing = false;
 
-        await restoreSavedSyncHandle();
+        if (!hasRequiredConnectionConfig()) {
+          openSettingsModal();
+          return;
+        }
+        await connectWithPing({ isAuto: true });
       }
 
       init();

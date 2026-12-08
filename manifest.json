@@ -1,0 +1,25 @@
+{
+  "name": "업무 To-Do & 회의 F/up",
+  "short_name": "업무 To-Do",
+  "description": "Google Sheets(GAS) + AES-256-GCM 암호화 기반 업무 To-Do 및 회의록 F/up 대시보드",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F1F5F9",
+  "theme_color": "#1E293B",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
